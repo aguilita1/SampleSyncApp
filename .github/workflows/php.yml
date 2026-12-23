@@ -43,6 +43,8 @@ jobs:
 
     - name: PHPUnit Tests (v4 SHA referenced below)
       uses: php-actions/phpunit@1789d1964b1bfda259b1cb42a72b65299c2cae35
+      env:
+        XDEBUG_MODE: coverage
       with:
         php_version: "8.4"
         php_extensions: mbstring xdebug
