@@ -21,6 +21,14 @@ jobs:
     - name: Checkout Code
       uses: actions/checkout@v7
 
+    - name: Setup PHP 8.6
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: "8.6"
+        extensions: mbstring
+        coverage: xdebug
+        tools: composer:v2
+
     - name: Validate composer.json and composer.lock
       run: composer validate --strict
 
@@ -31,37 +39,18 @@ jobs:
         key: ${{ runner.os }}-php-dev-${{ hashFiles('**/composer.lock') }}
 
     - name: Install DEV Dependencies
-      uses: php-actions/composer@v6
-      with:
-        php_version: "8.6"
-        php_extensions: mbstring xdebug
+      run: composer install --no-interaction --prefer-dist
 
     - name: PHP Static Analysis
-      uses: php-actions/phpstan@v3
-      with:
-        php_version: "8.6"
-        php_extensions: mbstring xdebug
-        version: composer
-        level: 9
-        path: src/
+      run: vendor/bin/phpstan analyse --no-progress --level=9 src/
 
     - name: PHPUnit Tests (v4 SHA referenced below)
-      uses: php-actions/phpunit@1789d1964b1bfda259b1cb42a72b65299c2cae35
+      run: vendor/bin/phpunit --bootstrap vendor/autoload.php --configuration tests/phpunit.xml --coverage-text --coverage-clover coverage.xml
       env:
         XDEBUG_MODE: coverage
-      with:
-        php_version: "8.6"
-        php_extensions: mbstring xdebug
-        bootstrap: vendor/autoload.php
-        configuration: tests/phpunit.xml
-        coverage_text: true
-        coverage_clover: coverage.xml
 
     - name: Install Prod Dependencies
-      uses: php-actions/composer@v6
-      with:
-        dev: no
-        only_args: --no-interaction --optimize-autoloader
+      run: composer install --no-dev --no-interaction --optimize-autoloader
 
     - name: Set up QEMU
       uses: docker/setup-qemu-action@v4
