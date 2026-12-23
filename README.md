@@ -7,9 +7,9 @@ A reference implementation to demonstrate how to use Github Actions with a simpl
 * [Composer](https://github.com/docker-library/official-images/blob/master/library/composer)
 
 ## Demonstrates Various Continuous Integration Tasks
-* Checkout Code [``actions/checkout@v6``](https://github.com/marketplace/actions/checkout)
+* Checkout Code [``actions/checkout@v7``](https://github.com/marketplace/actions/checkout)
 * Validate composer.json and composer.lock  ``run: composer validate --strict``
-* Cache Dev Composer dependencies [``actions/cache@v5``](https://github.com/marketplace/actions/cache)
+* Cache Dev Composer dependencies [``actions/cache@v6``](https://github.com/marketplace/actions/cache)
 * Install DEV Dependencies [``php-actions/composer@v6``](https://github.com/marketplace/actions/composer-php-actions)
 * PHP Static Analysis [``php-actions/phpstan@v3``](https://github.com/marketplace/actions/phpstan-php-actions)
 * PHPUnit Tests [``php-actions/phpunit@1789d1964b1bfda259b1cb42a72b65299c2cae35``](https://github.com/marketplace/actions/phpunit-php-actions?version=v4)
@@ -18,5 +18,5 @@ A reference implementation to demonstrate how to use Github Actions with a simpl
 * Docker Meta [``docker/metadata-action@v6``](https://github.com/marketplace/actions/docker-metadata-action)
 * Login to Docker Hub [``docker/login-action@v4``](https://github.com/marketplace/actions/docker-login)
 * Build and Push Docker Image [``docker/build-push-action@v7``](https://github.com/marketplace/actions/build-and-push-docker-images)
-* Docker Scout [``docker/scout-action@v1``](https://github.com/marketplace/actions/docker-scout)
+* Docker Scout [``docker/scout-action@v1.23.1``](https://github.com/marketplace/actions/docker-scout)
 * Upload SARIF result [``github/codeql-action/upload-sarif@v4``](https://github.com/github/codeql-action)
