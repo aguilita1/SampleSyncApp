@@ -46,13 +46,21 @@ jobs:
 
     - name: PHPUnit Tests (v4 SHA referenced below)
       uses: php-actions/phpunit@1789d1964b1bfda259b1cb42a72b65299c2cae35
-      env:
-        XDEBUG_MODE: coverage
       with:
         php_extensions: mbstring
         bootstrap: vendor/autoload.php
         configuration: tests/phpunit.xml
         coverage_text: false
+        
+    - name: Show PHP build diagnostics
+      if: always()
+      run: |
+        if [ -f output.log ]; then
+          echo "===== PHP BUILD LOG ====="
+          cat output.log
+        else
+          echo "PHP build output.log not found"
+        fi
 
     - name: Install Prod Dependencies
       uses: php-actions/composer@v6
