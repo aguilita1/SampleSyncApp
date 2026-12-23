@@ -44,7 +44,7 @@ jobs:
     - name: PHPUnit Tests (v4 SHA referenced below)
       uses: php-actions/phpunit@1789d1964b1bfda259b1cb42a72b65299c2cae35
       with:
-        version: 9
+        php_extensions: mbstring
         bootstrap: vendor/autoload.php
         configuration: tests/phpunit.xml
         args: --coverage-text
