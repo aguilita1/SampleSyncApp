@@ -1,0 +1,28 @@
+
+name: Build Xdebug for PHP 8.6 VS18
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-xdebug:
+    name: Build Xdebug 3.6 for PHP 8.6 TS x64
+    runs-on: windows-2025-vs2026
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Build Xdebug
+        uses: php/php-windows-builder/extension@v1
+        with:
+          extension-url: https://github.com/xdebug/xdebug
+          extension-ref: '3.6.0alpha1'
+          php-version: '8.6'
+          arch: x64
+          ts: ts
+          args: --with-xdebug
+          libs: zlib
