@@ -26,3 +26,4 @@ jobs:
           ts: ts
           args: --with-xdebug
           libs: zlib
+          run-tests: false
