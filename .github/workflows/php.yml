@@ -33,7 +33,7 @@ jobs:
     - name: Install DEV Dependencies
       uses: php-actions/composer@v6
       with:
-        php_extensions: mbstring xdebug
+        php_extensions: mbstring
         args: --verbose
 
     - name: PHP Static Analysis
