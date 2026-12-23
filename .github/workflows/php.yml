@@ -49,11 +49,10 @@ jobs:
       env:
         XDEBUG_MODE: coverage
       with:
-        php_extensions: mbstring xdebug
+        php_extensions: mbstring
         bootstrap: vendor/autoload.php
         configuration: tests/phpunit.xml
-        coverage_text: true
-        coverage_clover: coverage.xml
+        coverage_text: false
 
     - name: Install Prod Dependencies
       uses: php-actions/composer@v6
