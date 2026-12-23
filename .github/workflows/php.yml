@@ -49,7 +49,7 @@ jobs:
       env:
         XDEBUG_MODE: coverage
       with:
-        php_extensions: mbstring
+        php_extensions: mbstring xdebug
         bootstrap: vendor/autoload.php
         configuration: tests/phpunit.xml
         coverage_text: true
