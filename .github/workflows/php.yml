@@ -21,20 +21,6 @@ jobs:
     - name: Checkout Code
       uses: actions/checkout@v7
 
-    - name: Install PHP 8.6.1 (Temporary fix until hosted runner ubuntu-latest support php 8.6)
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: '8.6'
-        extensions: mbstring
-        coverage: xdebug
-        tools: composer
-
-    - name: Verify PHP Installation
-      run: |
-        php -v
-        composer --version
-        php --ri xdebug
-
     - name: Validate composer.json and composer.lock
       run: composer validate --strict
 
@@ -47,13 +33,12 @@ jobs:
     - name: Install DEV Dependencies
       uses: php-actions/composer@v6
       with:
-        php_version: "8.6"
         php_extensions: mbstring xdebug
+        args: --verbose
 
     - name: PHP Static Analysis
       uses: php-actions/phpstan@v3
       with:
-        php_version: "8.6"
         php_extensions: mbstring xdebug
         version: composer
         level: 9
@@ -64,7 +49,6 @@ jobs:
       env:
         XDEBUG_MODE: coverage
       with:
-        php_version: "8.6"
         php_extensions: mbstring xdebug
         bootstrap: vendor/autoload.php
         configuration: tests/phpunit.xml
