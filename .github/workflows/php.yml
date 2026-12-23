@@ -10,6 +10,7 @@ env:
   APP_NAME: samplesyncapp
 permissions:
   contents: read
+  packages: write
   security-events: write
   pull-requests: write
 jobs:
@@ -46,12 +47,16 @@ jobs:
 
     - name: PHPUnit Tests (v4 SHA referenced below)
       uses: php-actions/phpunit@1789d1964b1bfda259b1cb42a72b65299c2cae35
+      env:
+        XDEBUG_MODE: coverage
       with:
-        php_extensions: mbstring
+        php_version: "8.6"
+        php_extensions: mbstring xdebug
         bootstrap: vendor/autoload.php
         configuration: tests/phpunit.xml
-        coverage_text: false
-        
+        coverage_text: true
+        coverage_clover: coverage.xml
+
     - name: Show PHP build diagnostics
       if: always()
       run: |
