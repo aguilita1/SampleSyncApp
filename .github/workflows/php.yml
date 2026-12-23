@@ -33,11 +33,15 @@ jobs:
     - name: Install DEV Dependencies
       uses: php-actions/composer@v6
       with:
-        php_extensions: mbstring
+        php_version: "8.6"
+        php_extensions: mbstring xdebug
 
     - name: PHP Static Analysis
       uses: php-actions/phpstan@v3
       with:
+        php_version: "8.6"
+        php_extensions: mbstring xdebug
+        version: composer
         level: 9
         path: src/
 
@@ -46,11 +50,12 @@ jobs:
       env:
         XDEBUG_MODE: coverage
       with:
-        php_version: "8.4"
+        php_version: "8.6"
         php_extensions: mbstring xdebug
         bootstrap: vendor/autoload.php
         configuration: tests/phpunit.xml
-        args: --coverage-text
+        coverage_text: true
+        coverage_clover: coverage.xml
 
     - name: Install Prod Dependencies
       uses: php-actions/composer@v6
