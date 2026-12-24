@@ -1,17 +1,17 @@
 changelog:
   categories:
-    - title: Patches
-      labels:
-        - dependencies
-        - maintenance-patch
-        - bug
-        - security
     - title: Breaking Changes 🛠
       labels:
         - breaking-change
     - title: Exciting New Features 🎉
       labels:
         - enhancement
+    - title: Patches
+      labels:
+        - dependencies
+        - maintenance-patch
+        - bug
+        - security
     - title: Other Changes
       labels:
         - "*"
