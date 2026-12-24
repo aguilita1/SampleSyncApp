@@ -51,7 +51,6 @@ jobs:
         php_extensions: mbstring
         bootstrap: vendor/autoload.php
         configuration: tests/phpunit.xml
-        args: --coverage-text
         
     - name: Show PHP build diagnostics
       if: always()
