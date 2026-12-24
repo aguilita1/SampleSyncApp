@@ -83,6 +83,7 @@ jobs:
     - name: Install Prod Dependencies
       uses: php-actions/composer@v6
       with:
+        php_extensions: mbstring
         dev: no
         only_args: --no-interaction --optimize-autoloader
 
