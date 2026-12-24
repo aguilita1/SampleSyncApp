@@ -45,17 +45,14 @@ jobs:
         level: 9
         path: src/
        
-    - name: PHPUnit Tests
-      uses: php-actions/phpunit@master
+    - name: PHPUnit Tests (v4 SHA referenced below)
+      uses: php-actions/phpunit@1789d1964b1bfda259b1cb42a72b65299c2cae35
       with:
-        version: composer
-        php_version: latest
-        php_extensions: mbstring xdebug
-        configuration: tests/phpunit.xml
+        version: 9
         bootstrap: vendor/autoload.php
-        coverage_text: true
-        coverage_clover: coverage.xml
-
+        configuration: tests/phpunit.xml
+        args: --coverage-text
+        
     - name: Show PHP build diagnostics
       if: always()
       run: |
