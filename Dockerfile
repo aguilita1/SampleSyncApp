@@ -1,6 +1,6 @@
 # Stage 1
 # Run composer
-FROM composer:2.11.3 AS composer
+FROM composer:2.11.4 AS composer
 WORKDIR /app
 COPY ./composer.json /app
 COPY ./composer.lock /app
