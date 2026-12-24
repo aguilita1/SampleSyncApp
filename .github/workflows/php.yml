@@ -44,15 +44,32 @@ jobs:
         version: composer
         level: 9
         path: src/
-       
-    - name: PHPUnit Tests (v4 SHA referenced below)
-      uses: php-actions/phpunit@1789d1964b1bfda259b1cb42a72b65299c2cae35
+# Removed while debugging error with action
+#
+#    - name: PHPUnit Tests (v4 SHA referenced below)
+#      uses: php-actions/phpunit@1789d1964b1bfda259b1cb42a72b65299c2cae35
+#      with:
+#        php_extensions: "mbstring pcov"
+#        bootstrap: vendor/autoload.php
+#        configuration: tests/phpunit.xml
+#        args: --coverage-text
+
+    - name: Setup PHP with Xdebug
+      uses: shivammathur/setup-php@v2
       with:
-        php_extensions: "mbstring pcov"
-        bootstrap: vendor/autoload.php
-        configuration: tests/phpunit.xml
-        args: --coverage-text
-        
+        php-version: '8.6'
+        extensions: mbstring
+        coverage: xdebug
+    
+    - name: PHPUnit Tests
+      run: |
+        php -v
+        php -m
+        vendor/bin/phpunit \
+          --configuration tests/phpunit.xml \
+          --bootstrap vendor/autoload.php \
+          --coverage-text
+    
     - name: Show PHP build diagnostics
       if: always()
       run: |
