@@ -1,4 +1,4 @@
-# SampleSyncApp [![PHP Composer](https://github.com/aguilita1/SampleSyncApp/actions/workflows/php.yml/badge.svg?branch=main&event=push)](https://github.com/aguilita1/SampleSyncApp/actions/workflows/php.yml) [![PHP Version](https://img.shields.io/badge/PHP-v8.5.6-blue)](https://www.php.net/ChangeLog-8.php) [![Alpine Linux Version](https://img.shields.io/badge/Alpine_Linux-v3.23.4-blue)](https://alpinelinux.org/releases/) [![Composer Version](https://img.shields.io/badge/Composer-v2.9.8-blue)](https://github.com/composer/composer/releases)
+# SampleSyncApp [![PHP Composer](https://github.com/aguilita1/SampleSyncApp/actions/workflows/php.yml/badge.svg?branch=main&event=push)](https://github.com/aguilita1/SampleSyncApp/actions/workflows/php.yml) [![PHP Version](https://img.shields.io/badge/PHP-v8.6.1-blue)](https://www.php.net/ChangeLog-8.php) [![Alpine Linux Version](https://img.shields.io/badge/Alpine_Linux-v3.25.1-blue)](https://alpinelinux.org/releases/) [![Composer Version](https://img.shields.io/badge/Composer-v2.11.3-blue)](https://github.com/composer/composer/releases)
 A reference implementation to demonstrate how to use Github Actions with a simple PHP CLI synchronization application.
 * Published Docker Images: [https://hub.docker.com/r/luigui/samplesyncapp](https://hub.docker.com/r/luigui/samplesyncapp)
 
@@ -18,5 +18,5 @@ A reference implementation to demonstrate how to use Github Actions with a simpl
 * Docker Meta [``docker/metadata-action@v6``](https://github.com/marketplace/actions/docker-metadata-action)
 * Login to Docker Hub [``docker/login-action@v4``](https://github.com/marketplace/actions/docker-login)
 * Build and Push Docker Image [``docker/build-push-action@v7``](https://github.com/marketplace/actions/build-and-push-docker-images)
-* Docker Scout [``docker/scout-action@v1.23.1``](https://github.com/marketplace/actions/docker-scout)
+* Docker Scout [``docker/scout-action@v1.30.0``](https://github.com/marketplace/actions/docker-scout)
 * Upload SARIF result [``github/codeql-action/upload-sarif@v4``](https://github.com/github/codeql-action)
