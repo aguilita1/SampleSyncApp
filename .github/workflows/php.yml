@@ -44,17 +44,17 @@ jobs:
         version: composer
         level: 9
         path: src/
-
-    - name: PHPUnit Tests (v4 SHA referenced below)
+       
+    - name: PHPUnit Tests
       uses: php-actions/phpunit@master
       with:
-        php_extensions: xdebug mbstring
-        bootstrap: vendor/autoload.php
+        version: composer
+        php_version: latest
+        php_extensions: mbstring xdebug
         configuration: tests/phpunit.xml
+        bootstrap: vendor/autoload.php
         coverage_text: true
         coverage_clover: coverage.xml
-      env:
-        XDEBUG_MODE: coverage
 
     - name: Show PHP build diagnostics
       if: always()
