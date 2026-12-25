@@ -1,40 +1,32 @@
 <?php declare(strict_types=1);
-/**
- * Created by PhpStorm.
- * User: Aguilita
- * Date: 3/5/2024
- * Time: 7:27 PM
+/*
+ * Utils unit tests for Utils.php.
+ * Copyright (C) 2024 Daniel Kelley
+ * (SyncStringTest.php)
  */
-if (!defined('PROJECT_ROOT'))
-    define('PROJECT_ROOT', realpath(__DIR__ . '/..'));
 
-//Set Docker Default Variables
-$_SERVER['SA_SYNC_INTERVAL'] = 30;
-$_SERVER['SA_START_SYNC'] = '04:00:00';
-$_SERVER['SA_STOP_SYNC'] = '23:59:59';
-$_SERVER['SA_TIME_ZONE'] = 'America/New_York';
+ use PHPUnit\Framework\TestCase;
+use SampleSyncApp\Utils;
 
-require PROJECT_ROOT . '/src/Utils.php';
-use PHPUnit\Framework\TestCase;
-
-//Set Default Timezone
-date_default_timezone_set($_SERVER['SA_TIME_ZONE']);
+// Load dependencies
+require_once __DIR__ . '/../src/Utils.php';
 
 final class SyncStringTest extends TestCase
 {
     // Test for the `toSyncString` method.
     public function testToString() : void
     {
+        $timezone = new \DateTimeZone('America/New_York');
         // Create a DateTime object for the start date, "2024-03-05 08:00:00 UTC",
         // in the 'America/New_York' timezone
-        $todayDt = new DateTime("2024-3-5T8:00:00Z",new \DateTimeZone('America/New_York'));
+        $todayDt = new DateTime("2024-3-5T8:00:00Z",$timezone);
         // Create a DateTime object for the end date, one day after the start date
-        $endDt = (new DateTime("2024-3-5T8:00:00Z",new \DateTimeZone('America/New_York')))
-            ->add(date_interval_create_from_date_string('1 days'));
+        $endDt = (new DateTime("2024-3-5T8:00:00Z",$timezone))
+            ->add(new \DateInterval('P1D'));
 
         // Call the `toSyncString()` method from the `SampleSyncApp\Utils` class
-        $testStr = (new SampleSyncApp\Utils())->toSyncString($todayDt, $endDt);
+        $testStr = (new Utils())->toSyncString($todayDt, $endDt);
         // Assert that the output string matches the expected string
-        $this->assertEquals($testStr,"Synchronizing data between 2024-03-05 and 2024-03-06.");
+        $this->assertSame("Synchronizing data between 2024-03-05 and 2024-03-06.",$testStr);
     }
 }
