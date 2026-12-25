@@ -1,12 +1,8 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * Utils - simple class for us to unit test
  * Copyright (C) 2024 Daniel Kelley
  * (Utils.php)
- *
- * User: Aguilita
- * Date: 3/5/2024
- * Time: 7:47 PM
  */
 namespace SampleSyncApp;
 
