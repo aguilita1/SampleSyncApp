@@ -275,7 +275,7 @@ function runApplication(
 function isExecutedDirectly(): bool
 {
     return PHP_SAPI === 'cli'
-        && isset($_SERVER['SCRIPT_FILENAME'])
+        && is_string($_SERVER['SCRIPT_FILENAME'])
         && realpath($_SERVER['SCRIPT_FILENAME']) === realpath(__FILE__);
 }
 
