@@ -14,7 +14,7 @@ on:
 
 concurrency:
   group: pr-agent-${{ github.event.pull_request.number || github.event.issue.number }}-${{ github.event_name }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -31,7 +31,7 @@ jobs:
 
     steps:
       - name: Run PR Agent
-        uses: the-pr-agent/pr-agent@0.51.0
+        uses: the-pr-agent/pr-agent@v0.51.0
         env:
           # Configure Authentication
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
