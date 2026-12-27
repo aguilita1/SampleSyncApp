@@ -14,8 +14,8 @@ A reference implementation to demonstrate how to use GitHub Actions with a simpl
 - Cache Composer dependencies [`actions/cache@v6`](https://github.com/marketplace/actions/cache)
 - Install Composer dependencies `composer install`
 - Verify platform requirements `composer check-platform-reqs`
-- PHP Static Analysis `vendor/bin/phpstan` [v2.4.1](https://github.com/phpstan/phpstan/releases) [v2.4.1](https://github.com/phpstan/phpstan/releases) 
-- PHPUnit Tests with coverage `vendor/bin/phpunit` [v13.5.6](https://github.com/sebastianbergmann/phpunit/releases) [v13.5.5](https://github.com/sebastianbergmann/phpunit/releases) 
+- PHP Static Analysis `vendor/bin/phpstan` [v2.4.0](https://github.com/phpstan/phpstan/releases) 
+- PHPUnit Tests with coverage `vendor/bin/phpunit` [v13.5.5](https://github.com/sebastianbergmann/phpunit/releases) 
 
 ### Docker Build & Security (`docker-build`)
 - Set up QEMU [`docker/setup-qemu-action@v4`](https://github.com/marketplace/actions/docker-setup-qemu)
