@@ -28,3 +28,4 @@ A reference implementation to demonstrate how to use GitHub Actions with a simpl
 
 ### AI-Powered Pull Request Reviews
 - PR-Agent [the-pr-agent/pr-agent@main](https://github.com/marketplace/actions/the-pr-agent)
+- Gemini Primary and Fallback Models [`gemini/gemini-3.8-flash`, `gemini/gemini-3.6-flash`, `gemini/gemini-3.5-flash-lite`](https://aistudio.google.com/docs/models)

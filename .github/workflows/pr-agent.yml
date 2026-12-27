@@ -23,21 +23,19 @@ permissions:
 
 jobs:
   pr_agent_job:
-    if: ${{ github.event.sender.type != 'Bot' }}
+    if: >-
+      github.event.sender.type != 'Bot' &&
+      (github.event_name == 'pull_request' || github.event.issue.pull_request != null)
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
       - name: Run PR Agent
-        # TODO: Pin to a reviewed release tag or commit SHA rather than @main
-        uses: the-pr-agent/pr-agent@main
-
+        uses: the-pr-agent/pr-agent@0.51.0
         env:
           # Configure Authentication
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GOOGLE_AI_STUDIO.GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-
           # Automatic PR operations
           github_action_config.auto_review: "true"
           github_action_config.auto_describe: "true"
-          github_action_config.auto_improve: "false"

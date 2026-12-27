@@ -1,6 +1,6 @@
 [config]
 model = "gemini/gemini-3.8-flash"
-fallback_models = ["gemini/gemini-3.8-flash"]
+fallback_models = ["gemini/gemini-3.6-flash", "gemini/gemini-3.5-flash-lite"]
 
 [pr_reviewer]
 require_score_review = true
