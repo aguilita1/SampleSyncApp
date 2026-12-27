@@ -136,7 +136,8 @@ jobs:
           sbom: true
           provenance: mode=max
           push: ${{ github.event_name != 'pull_request' }}
-          platforms: linux/amd64,linux/arm64
+          load: ${{ github.event_name == 'pull_request' }}
+          platforms: ${{ github.event_name == 'pull_request' && 'linux/amd64' || 'linux/amd64,linux/arm64' }}
 
       - name: Show Image Digest
         run: echo ${{ steps.docker_build.outputs.digest }}
@@ -151,7 +152,7 @@ jobs:
         uses: docker/scout-action@v1.30.0
         with:
           command: cves, recommendations
-          image: ${{ github.event_name == 'pull_request' && 'samplesyncapp:pr' || format('{0}/{1}@{2}', secrets.DOCKERHUB_USERNAME, env.APP_NAME, steps.docker_build.outputs.digest) }}
+          image: ${{ github.event_name == 'pull_request' && 'samplesyncapp:edge' || format('{0}/{1}@{2}', secrets.DOCKERHUB_USERNAME, env.APP_NAME, steps.docker_build.outputs.digest) }}
           sarif-file: sarif.output.json
           summary: true
 
