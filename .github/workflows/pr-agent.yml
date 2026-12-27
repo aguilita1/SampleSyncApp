@@ -39,6 +39,8 @@ jobs:
           # Configure Authentication
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GOOGLE_AI_STUDIO.GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # Required in env so the startup preflight check selects Gemini instead of OpenAI
+          config.model: "gemini/gemini-3.8-flash"
           # Automatic PR operations
           github_action_config.auto_review: "true"
           github_action_config.auto_describe: "true"
