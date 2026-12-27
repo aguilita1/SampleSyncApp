@@ -2,6 +2,15 @@ name: Update README Documentation
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'composer.lock'
+      - 'Dockerfile'
+      - '.github/workflows/php.yml'
+concurrency:
+  group: update-readme-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   update-readme:
