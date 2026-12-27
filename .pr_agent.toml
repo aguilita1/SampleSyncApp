@@ -22,5 +22,6 @@ Focus on:
 
 Avoid reporting trivial style issues.
 Only report actionable findings.
+Do not flag model IDs, release tags, packages, or versions as invalid from memory; if unverified in the diff, assume valid
 """
 
