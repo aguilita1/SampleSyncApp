@@ -142,6 +142,7 @@ jobs:
         run: echo ${{ steps.docker_build.outputs.digest }}
 
       - name: Verify Docker image
+        if: github.event_name != 'pull_request'
         run: |
           docker buildx imagetools inspect ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.APP_NAME }}@${{ steps.docker_build.outputs.digest }}
 
