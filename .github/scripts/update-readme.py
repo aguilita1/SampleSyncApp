@@ -102,15 +102,16 @@ for action_name, version in action_versions.items():
 
 # Update PHPStan and PHPUnit versions in README bullets
 readme = re.sub(
-    r'(- PHP Static Analysis `vendor/bin/phpstan`)(?: \([^)]+\))?',
-    rf'\1 (v{phpstan_ver})',
+    r'(- PHP Static Analysis `vendor/bin/phpstan`)(?: (?:\[[^\]]+\]\([^)]+\)|\([^)]+\)|v[\d.]+))?',
+    rf'\1 [v{phpstan_ver}](https://github.com/phpstan/phpstan/releases)',
     readme
 )
 readme = re.sub(
-    r'(- PHPUnit Tests with coverage `vendor/bin/phpunit`)(?: \([^)]+\))?',
-    rf'\1 (v{phpunit_ver})',
+    r'(- PHPUnit Tests with coverage `vendor/bin/phpunit`)(?: (?:\[[^\]]+\]\([^)]+\)|\([^)]+\)|v[\d.]+))?',
+    rf'\1 [v{phpunit_ver}](https://github.com/sebastianbergmann/phpunit/releases)',
     readme
 )
+
 
 # Save updated README
 readme_path.write_text(readme)
