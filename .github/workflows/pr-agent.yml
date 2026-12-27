@@ -24,8 +24,11 @@ permissions:
 jobs:
   pr_agent_job:
     if: >-
-      github.event.sender.type != 'Bot' &&
-      (github.event_name == 'pull_request' || github.event.issue.pull_request != null)
+          github.event.sender.type != 'Bot' &&
+          (
+            github.event_name == 'pull_request' ||
+            (github.event.issue.pull_request != null && startsWith(github.event.comment.body, '/'))
+          )
     runs-on: ubuntu-latest
     timeout-minutes: 10
 

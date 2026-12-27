@@ -5,10 +5,8 @@ fallback_models = ["gemini/gemini-3.6-flash", "gemini/gemini-3.5-flash-lite"]
 # Skip large or auto-generated files before sending diffs to Gemini
 [ignore]
 glob = [
-  # Lockfiles & dependency manifests
+  # Lockfiles & docs
   "*.lock",
-
-  # Docs
   "*.md",
 ]
 
