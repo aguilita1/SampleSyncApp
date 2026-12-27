@@ -1,0 +1,18 @@
+[config]
+model = "gemini/gemini-3.8-flash"
+fallback_models = ["gemini/gemini-3.8-flash"]
+
+[pr_reviewer]
+extra_instructions = """
+Focus on:
+- Bugs and potential runtime errors
+- Security vulnerabilities
+- Performance issues
+- Code maintainability
+- Best practices and coding standards
+
+Avoid reporting trivial style issues.
+Only report actionable findings.
+"""
+
+require_score_review = true
