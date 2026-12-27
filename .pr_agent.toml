@@ -1,0 +1,27 @@
+[config]
+model = "gemini/gemini-3.8-flash"
+fallback_models = ["gemini/gemini-3.6-flash", "gemini/gemini-3.5-flash-lite"]
+
+# Skip large or auto-generated files before sending diffs to Gemini
+[ignore]
+glob = [
+  # Lockfiles & docs
+  "*.lock",
+  "*.md",
+]
+
+[pr_reviewer]
+require_score_review = true
+extra_instructions = """
+Focus on:
+- Bugs, race conditions, and potential runtime errors
+- Security vulnerabilities and auth/data-exposure risks
+- Performance regressions and resource leaks
+- Maintainability and API contract breaks
+- Best practices and coding standards
+
+Avoid reporting trivial style issues.
+Only report actionable findings.
+Do not flag model IDs, release tags, packages, or versions as invalid from memory; if unverified in the diff, assume valid
+"""
+

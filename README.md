@@ -25,3 +25,7 @@ A reference implementation to demonstrate how to use GitHub Actions with a simpl
 - Build and Push Docker Image [`docker/build-push-action@v7`](https://github.com/marketplace/actions/build-and-push-docker-images)
 - Docker Scout Vulnerability Scan [`docker/scout-action@v1.30.0`](https://github.com/marketplace/actions/docker-scout)
 - Upload SARIF Security Results [`github/codeql-action/upload-sarif@v4`](https://github.com/github/codeql-action)
+
+### AI-Powered Pull Request Reviews
+- PR-Agent [the-pr-agent/pr-agent@v0.51.0](https://github.com/marketplace/actions/the-pr-agent)
+- Gemini Primary and Fallback Models [`gemini/gemini-3.8-flash`, `gemini/gemini-3.6-flash`, `gemini/gemini-3.5-flash-lite`](https://aistudio.google.com/docs/models)
