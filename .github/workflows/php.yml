@@ -152,7 +152,7 @@ jobs:
         uses: docker/scout-action@v1.30.0
         with:
           command: cves, recommendations
-          image: ${{ github.event_name == 'pull_request' && 'samplesyncapp:edge' || format('{0}/{1}@{2}', secrets.DOCKERHUB_USERNAME, env.APP_NAME, steps.docker_build.outputs.digest) }}
+          image: ${{ github.event_name == 'pull_request' && format('local://{0}/{1}:edge', secrets.DOCKERHUB_USERNAME || 'local', env.APP_NAME) || format('{0}/{1}@{2}', secrets.DOCKERHUB_USERNAME, env.APP_NAME, steps.docker_build.outputs.digest) }}
           sarif-file: sarif.output.json
           summary: true
 
