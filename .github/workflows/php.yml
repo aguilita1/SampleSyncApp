@@ -132,12 +132,13 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
-          tags: ${{ steps.meta.outputs.tags }}
+          tags: ${{ github.event_name == 'pull_request' && 'samplesyncapp:pr' || steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           sbom: true
           provenance: mode=max
+          load: ${{ github.event_name == 'pull_request' }}
           push: ${{ github.event_name != 'pull_request' }}
-          platforms: linux/amd64,linux/arm64
+          platforms: ${{ github.event_name == 'pull_request' && 'linux/amd64' || 'linux/amd64,linux/arm64' }}
 
       - name: Show Image Digest
         if: github.event_name != 'pull_request'
@@ -150,11 +151,10 @@ jobs:
 
       - name: Docker Scout
         id: docker-scout
-        if: github.event_name != 'pull_request'
         uses: docker/scout-action@v1.30.0
         with:
           command: cves, recommendations
-          image: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.APP_NAME }}@${{ steps.docker_build.outputs.digest }}
+          image: ${{ github.event_name == 'pull_request' && 'samplesyncapp:pr' || format('{0}/{1}@{2}', secrets.DOCKERHUB_USERNAME, env.APP_NAME, steps.docker_build.outputs.digest) }}
           sarif-file: sarif.output.json
           summary: true
 
