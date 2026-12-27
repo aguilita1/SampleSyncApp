@@ -25,6 +25,9 @@ jobs:
   php-quality:
     name: PHP Quality Checks
     runs-on: ubuntu-latest
+    permissions:
+          contents: read
+          checks: write
 
     steps:
       - name: Checkout repository
@@ -81,11 +84,60 @@ jobs:
             src/
 
       - name: PHPUnit Tests
+        id: phpunit
+        continue-on-error: true
         run: |
-          vendor/bin/phpunit \
-            --configuration tests/phpunit.xml \
-            --bootstrap vendor/autoload.php \
-            --coverage-text
+              mkdir -p build/phpunit build/coverage-html
+              vendor/bin/phpunit \
+                --configuration tests/phpunit.xml \
+                --bootstrap vendor/autoload.php \
+                --log-junit build/phpunit/junit.xml \
+                --coverage-html build/coverage-html \
+                --coverage-text | tee build/phpunit/coverage.txt
+
+      - name: Publish Step Summary
+        if: always()
+        run: |
+          {
+            echo "## PHP Quality Summary"
+            echo "- **PHPUnit exit code:** ${{ steps.phpunit.outcome }}"
+            if [ -f build/phpunit/junit.xml ]; then
+              php -r '
+                $sx = simplexml_load_file("build/phpunit/junit.xml");
+                $t =$sx->testsuite;
+                echo "- **Tests:** " . (int)$t["tests"] . " \vert{} **Failures:** " . (int)$t["failures"] . " | **Errors:** " . (int)$t["errors"] . " \vert{} **Skipped:** " . (int)$t["skipped"] . "\n";
+              '
+            fi
+            echo ""
+            echo "<details><summary>Coverage Output</summary>"
+            echo ""
+            echo '```text'
+            tail -n 30 build/phpunit/coverage.txt 2>/dev/null || true
+            echo '```'
+            echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Annotate PR Checks from JUnit
+        if: always() && hashFiles('build/phpunit/junit.xml') != ''
+        uses: dorny/test-reporter@v1
+        with:
+          name: PHPUnit Results
+          path: build/phpunit/junit.xml
+          reporter: java-junit
+
+      - name: Upload Test & Coverage Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phpunit-reports-${{ github.run_id }}
+          path: |
+            build/phpunit/junit.xml
+            build/coverage-html/
+          retention-days: 14
+
+      - name: Fail Job if PHPUnit Failed
+        if: steps.phpunit.outcome != 'success'
+        run: exit 1
 
   docker-build:
     name: Docker Build
