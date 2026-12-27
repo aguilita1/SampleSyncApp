@@ -1,15 +1,31 @@
 import re
 import yaml
 import subprocess
+import json
 from pathlib import Path
 
 # Base path: script is two levels below repo root
 repo_root = Path(__file__).resolve().parent.parent.parent
 
 # Paths relative to repo root
+composer_lock_path = repo_root / "composer.lock"
 dockerfile_path = repo_root / "Dockerfile"
 workflow_path = repo_root / ".github/workflows/php.yml"
 readme_path = repo_root / "README.md"
+
+# Read composer.lock for dev tool versions
+def get_composer_package_version(lock_data, package_name):
+    for section in ("packages", "packages-dev"):
+        for pkg in lock_data.get(section, []):
+            if pkg.get("name") == package_name:
+                return pkg.get("version", "unknown").lstrip("v")
+    return "unknown"
+
+composer_lock = json.loads(composer_lock_path.read_text())
+phpstan_ver = get_composer_package_version(composer_lock, "phpstan/phpstan")
+phpunit_ver = get_composer_package_version(composer_lock, "phpunit/phpunit")
+print(f"PHPStan Version: {phpstan_ver}")
+print(f"PHPUnit Version: {phpunit_ver}")
 
 # Read Dockerfile
 dockerfile = dockerfile_path.read_text()
@@ -60,12 +76,13 @@ print(f'Composer Version: {composer_ver}')
 # Read workflow YAML for action versions
 workflow = yaml.safe_load(workflow_path.read_text())
 action_versions = {}
-for step in workflow.get('jobs', {}).get('build', {}).get('steps', []):
-    uses = step.get('uses')
-    if uses:
-        action_name, version = uses.split('@')
-        action_versions[action_name] = version
-        print(f'{action_name} Version: {version}')
+for job in workflow.get("jobs", {}).values():
+    for step in job.get("steps", []):
+        uses = step.get("uses")
+        if uses and "@" in uses:
+            action_name, version = uses.split("@", 1)
+            action_versions[action_name] = version
+            print(f"{action_name} Version: {version}")
 
 # Update README badges
 print(f'Updating README badges')
@@ -76,17 +93,24 @@ readme = re.sub(r'!\[Composer Version\]\(.*?\)', f'![Composer Version](https://i
 
 # Update bullets with GitHub Actions versions
 print(f'Updating README bullets with GitHub Actions versions')
-for step in workflow.get('jobs', {}).get('build', {}).get('steps', []):
-    uses = step.get('uses')
-    name = step.get('name')
-    if uses and name:
-        action_name = uses.split('@')[0]
-        version = uses.split('@')[1]
-        readme = re.sub(
-            rf'(``{re.escape(action_name)}@[^`]+``)',
-            f'``{action_name}@{version}``',
-            readme
-        )
+for action_name, version in action_versions.items():
+    readme = re.sub(
+        rf'`{re.escape(action_name)}@[^`]+`',
+        f'`{action_name}@{version}`',
+        readme
+    )
+
+# Update PHPStan and PHPUnit versions in README bullets
+readme = re.sub(
+    r'(- PHP Static Analysis `vendor/bin/phpstan`)(?: \([^)]+\))?',
+    rf'\1 (v{phpstan_ver})',
+    readme
+)
+readme = re.sub(
+    r'(- PHPUnit Tests with coverage `vendor/bin/phpunit`)(?: \([^)]+\))?',
+    rf'\1 (v{phpunit_ver})',
+    readme
+)
 
 # Save updated README
 readme_path.write_text(readme)
