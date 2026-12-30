@@ -138,9 +138,9 @@ jobs:
 
               $parts = [];
               foreach ($bySeverity as$sev => $total) {
-                  $parts[] = ucfirst($sev) . ": {$total}";
+                  $parts[] = "{$total} " . ucfirst($sev);
               }
-              echo "### Security findings:** {$count}, " . implode(", ", $parts) . "\n";
+              echo "### {$count} security findings, " . implode(", ", $parts) . "\n";
 
               if ($count > 0) {
                   echo "\n| Package | Advisory | Severity | Summary |\n| --- | --- | --- | --- |\n";
