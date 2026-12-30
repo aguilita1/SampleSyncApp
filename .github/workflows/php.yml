@@ -88,9 +88,10 @@ jobs:
         continue-on-error: true
         run: |
               mkdir -p build/phpunit build/coverage-html
-              vendor/bin/phpunit \
+              NO_COLOR=1 vendor/bin/phpunit \
                 --configuration tests/phpunit.xml \
                 --bootstrap vendor/autoload.php \
+                --colors=never \
                 --log-junit build/phpunit/junit.xml \
                 --coverage-html build/coverage-html \
                 --coverage-text | tee build/phpunit/coverage.txt
@@ -104,16 +105,28 @@ jobs:
             echo "- **PHPUnit exit code:** ${{ steps.phpunit.outcome }}"
             if [ -f build/phpunit/junit.xml ]; then
               php -r '
-                $sx = simplexml_load_file("build/phpunit/junit.xml");
-                $t =$sx->testsuite;
-                echo "- **Tests:** " . (int)$t["tests"] . " \vert{} **Failures:** " . (int)$t["failures"] . " | **Errors:** " . (int)$t["errors"] . " \vert{} **Skipped:** " . (int)$t["skipped"] . "\n";
+                $sx = @simplexml_load_file("build/phpunit/junit.xml");
+                if ($sx === false) {
+                    echo "- **Tests:** unable to parse junit.xml\n";
+                    exit(0);
+                }
+                $cases =$sx->xpath("//testcase") ?: [];
+                $tests = count($cases);$failures = 0;
+                $errors = 0;
+                $skipped = 0;
+                foreach ($cases as$case) {
+                    if (isset($case->failure)) {$failures++; }
+                    if (isset($case->error)) {$errors++; }
+                    if (isset($case->skipped)) {$skipped++; }
+                }
+                echo "- **Tests:** {$tests} | **Failures:** {$failures} | **Errors:** {$errors} | **Skipped:** {$skipped}\n";
               '
             fi
             echo ""
             echo "<details><summary>Coverage Output</summary>"
             echo ""
             echo '```text'
-            tail -n 30 build/phpunit/coverage.txt 2>/dev/null || true
+            sed -E 's/\x1B\[[0-9;]*[mK]//g' build/phpunit/coverage.txt 2>/dev/null | tail -n 30 || true
             echo '```'
             echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
