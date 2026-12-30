@@ -96,12 +96,21 @@ jobs:
                 --coverage-html build/coverage-html \
                 --coverage-text | tee build/phpunit/coverage.txt
 
+      - name: Annotate PR Checks from JUnit
+        if: always() && hashFiles('build/phpunit/junit.xml') != ''
+        uses: dorny/test-reporter@v3.3.3
+        with:
+          name: PHPUnit Results
+          path: build/phpunit/junit.xml
+          reporter: java-junit
 
       - name: Publish Step Summary
         if: always()
         run: |
           {
-            echo "## PHP Quality Summary"
+            echo ""
+            echo "<details><summary>Test Coverage Details</summary>"
+            echo ""
             echo "- **PHPUnit exit code:** ${{ steps.phpunit.outcome }}"
             if [ -f build/phpunit/junit.xml ]; then
               php -r '
@@ -123,21 +132,11 @@ jobs:
               '
             fi
             echo ""
-            echo "<details><summary>Coverage Output</summary>"
-            echo ""
             echo '```text'
             sed -E 's/\x1B\[[0-9;]*[mK]//g' build/phpunit/coverage.txt 2>/dev/null | tail -n 30 || true
             echo '```'
             echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Annotate PR Checks from JUnit
-        if: always() && hashFiles('build/phpunit/junit.xml') != ''
-        uses: dorny/test-reporter@v3.3.3
-        with:
-          name: PHPUnit Results
-          path: build/phpunit/junit.xml
-          reporter: java-junit
 
       - name: Upload Test & Coverage Artifacts
         if: always()
@@ -145,7 +144,7 @@ jobs:
         with:
           name: phpunit-reports-${{ github.run_id }}
           path: |
-            build/phpunit/junit.xml
+            build/phpunit/
             build/coverage-html/
           retention-days: 14
 
