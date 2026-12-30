@@ -103,47 +103,74 @@ jobs:
         run: |
           {
             echo "### Composer Security Audit"
-            echo "- **Audit exit code:** ${{ steps.composer_audit.outputs.exit_code }}"
+
             php -r '
               $raw = @file_get_contents("build/audit/composer-audit.json");
               $data = json_decode($raw ?: "", true);
+
               if (!is_array($data)) {
                   echo "- Unable to parse composer-audit.json\n";
+                  echo "![Composer Security Audit](https://img.shields.io/badge/Composer_Audit-ERROR-red?style=flat-square)\n";
                   exit(0);
               }
+
               $advisories = $data["advisories"] ?? [];
               $count = 0;
               $rows = [];
+
               $bySeverity = [
                   "critical" => 0,
                   "high" => 0,
                   "medium" => 0,
                   "low" => 0,
               ];
+
               foreach ($advisories as $pkg => $items) {
-                  if (!is_array($items)) { continue; }
+                  if (!is_array($items)) {
+                      continue;
+                  }
+
                   foreach ($items as $adv) {
                       $count++;
+
                       $severity = strtolower(trim((string) ($adv["severity"] ?? "")));
+
                       if ($severity === "") {
                           $severity = "unknown";
                       }
+
                       $bySeverity[$severity] = ($bySeverity[$severity] ?? 0) + 1;
 
                       $id = $adv["cve"] ?? $adv["advisoryId"] ?? "n/a";
-                      $title = str_replace(["\vert{}", "\r", "\n"], ["\\Vert{}", " ", " "], $adv["title"] ?? "");
-                      $rows[] = "| `{$pkg}` | `{$id}` | " . ucfirst($severity) . " | {$title} |";
+                      $title = str_replace(
+                          ["|", "\r", "\n"],
+                          ["\\|", " ", " "],
+                          $adv["title"] ?? ""
+                      );
+
+                      $rows[] = "| `{$pkg}` | `{$id}` | " .
+                          ucfirst($severity) . " | {$title} |";
                   }
               }
 
+              // Generate Shields.io badge
+              $status = $count === 0 ? "PASSING" : "FAILING";
+              $color = $count === 0 ? "brightgreen" : "red";
+
+              $badge = "https://img.shields.io/badge/" .
+                  "Composer_Audit-{$status}-{$color}?style=flat-square";
+
+              echo "![Composer Security Audit]({$badge})\n\n";
+
               $parts = [];
-              foreach ($bySeverity as$sev => $total) {
+              foreach ($bySeverity as $sev => $total) {
                   $parts[] = "{$total} " . ucfirst($sev);
               }
               echo "### {$count} security findings, " . implode(", ", $parts) . "\n";
 
               if ($count > 0) {
-                  echo "\n| Package | Advisory | Severity | Summary |\n| --- | --- | --- | --- |\n";
+                  echo "\n| Package | Advisory | Severity | Summary |\n";
+                  echo "| --- | --- | --- | --- |\n";
                   echo implode("\n", $rows) . "\n";
               }
             '
