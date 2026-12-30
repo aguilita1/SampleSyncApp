@@ -98,23 +98,37 @@ jobs:
             echo "Composer audit plain output failed (exit ${plain_rc})" >&2
           fi
 
+
       - name: Publish Composer Audit Summary
-        if: always() && hashFiles('build/audit/composer-audit.json') != ''
+        if: always()
         run: |
           {
             echo "### Composer Security Audit"
 
             php -r '
-              $raw = @file_get_contents("build/audit/composer-audit.json");
-              $data = json_decode($raw ?: "", true);
-
-              if (!is_array($data)) {
-                  echo "- Unable to parse composer-audit.json\n";
-                  echo "![Composer Security Audit](https://img.shields.io/badge/Composer_Audit-ERROR-red?style=flat-square)\n";
+              function unknown(string $reason): void {
+                  echo "![Composer Security Audit](https://img.shields.io/badge/Security_Audit-Unknown-orange)\n\n";
+                  echo "- {$reason}\n";
                   exit(0);
               }
 
-              $advisories = $data["advisories"] ?? [];
+              $raw = @file_get_contents("build/audit/composer-audit.json");
+
+              if ($raw === false) {
+                  unknown("Security audit JSON file is missing or unreadable.");
+              }
+
+              $data = json_decode($raw, true);
+
+              if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+                  unknown("Unable to parse composer-audit.json: " . json_last_error_msg());
+              }
+
+              if (!isset($data["advisories"]) || !is_array($data["advisories"])) {
+                  unknown("Missing or invalid advisories data in composer-audit.json.");
+              }
+
+              $advisories = $data["advisories"];
               $count = 0;
               $rows = [];
 
@@ -126,12 +140,14 @@ jobs:
               ];
 
               foreach ($advisories as $pkg => $items) {
-                  if (!is_array($items)) {
-                      continue;
+                  if (!is_string($pkg) || !is_array($items)) {
+                      unknown("Malformed package advisory data in composer-audit.json.");
                   }
 
                   foreach ($items as $adv) {
-                      $count++;
+                      if (!is_array($adv)) {
+                          unknown("Malformed advisory entry for package `{$pkg}`.");
+                      }
 
                       $severity = strtolower(trim((string) ($adv["severity"] ?? "")));
 
@@ -139,13 +155,25 @@ jobs:
                           $severity = "unknown";
                       }
 
+                      $count++;
                       $bySeverity[$severity] = ($bySeverity[$severity] ?? 0) + 1;
 
                       $id = $adv["cve"] ?? $adv["advisoryId"] ?? "n/a";
+
+                      if (!is_scalar($id)) {
+                          unknown("Malformed advisory identifier for package `{$pkg}`.");
+                      }
+
+                      $title = $adv["title"] ?? "";
+
+                      if (!is_string($title)) {
+                          unknown("Malformed advisory title for package `{$pkg}`.");
+                      }
+
                       $title = str_replace(
                           ["|", "\r", "\n"],
                           ["\\|", " ", " "],
-                          $adv["title"] ?? ""
+                          $title
                       );
 
                       $rows[] = "| `{$pkg}` | `{$id}` | " .
@@ -154,19 +182,26 @@ jobs:
               }
 
               // Generate Shields.io badge
-              $status = $count === 0 ? "PASSING" : "FAILING";
+              $status = $count === 0 ? "Passed" : "{$count}_Failed";
               $color = $count === 0 ? "brightgreen" : "red";
 
               $badge = "https://img.shields.io/badge/" .
-                  "Composer_Audit-{$status}-{$color}?style=flat-square";
+                  "Security_Audit-{$status}-{$color}";
 
               echo "![Composer Security Audit]({$badge})\n\n";
 
               $parts = [];
+
               foreach ($bySeverity as $sev => $total) {
                   $parts[] = "{$total} " . ucfirst($sev);
               }
-              echo "### {$count} security findings, " . implode(", ", $parts) . "\n";
+
+              if (($bySeverity["unknown"] ?? 0) > 0) {
+                  $parts[] = $bySeverity["unknown"] . " Unknown";
+              }
+
+              echo "### {$count} security findings, " .
+                  implode(", ", $parts) . "\n";
 
               if ($count > 0) {
                   echo "\n| Package | Advisory | Severity | Summary |\n";
@@ -174,15 +209,18 @@ jobs:
                   echo implode("\n", $rows) . "\n";
               }
             '
+
             echo ""
             echo "<details><summary>Security Audit Details</summary>"
             echo ""
             echo '```text'
+
             if [ -s build/audit/composer.txt ]; then
               sed -E 's/\x1B\[[0-9;]*[mK]//g' build/audit/composer.txt
             else
               echo "No composer.txt audit output available."
             fi
+
             echo '```'
             echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
