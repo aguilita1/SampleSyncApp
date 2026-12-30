@@ -11,7 +11,8 @@ tests/
 phpunit.xml
 results.xml
 .phpunit.result.cache
-
+# build artifacts
+build/
 
 # Vendor will be built by Dockerfile - don't include any of our local vendor files
 vendor/

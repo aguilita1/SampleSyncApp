@@ -25,6 +25,9 @@ jobs:
   php-quality:
     name: PHP Quality Checks
     runs-on: ubuntu-latest
+    permissions:
+          contents: read
+          checks: write
 
     steps:
       - name: Checkout repository
@@ -81,11 +84,68 @@ jobs:
             src/
 
       - name: PHPUnit Tests
+        id: phpunit
         run: |
-          vendor/bin/phpunit \
-            --configuration tests/phpunit.xml \
-            --bootstrap vendor/autoload.php \
-            --coverage-text
+              mkdir -p build/phpunit build/coverage-html
+              set -o pipefail
+              NO_COLOR=1 vendor/bin/phpunit \
+                --configuration tests/phpunit.xml \
+                --bootstrap vendor/autoload.php \
+                --colors=never \
+                --log-junit build/phpunit/junit.xml \
+                --coverage-html build/coverage-html \
+                --coverage-text | tee build/phpunit/coverage.txt
+
+      - name: Annotate PR Checks from JUnit
+        if: always() && hashFiles('build/phpunit/junit.xml') != ''
+        uses: dorny/test-reporter@v3.3.3
+        with:
+          name: PHPUnit Results
+          path: build/phpunit/junit.xml
+          reporter: java-junit
+
+      - name: Publish Step Summary
+        if: always()
+        run: |
+          {
+            echo ""
+            echo "<details><summary>Test Coverage Details</summary>"
+            echo ""
+            if [ -f build/phpunit/junit.xml ]; then
+              php -r '
+                $sx = @simplexml_load_file("build/phpunit/junit.xml");
+                if ($sx === false) {
+                    echo "- **Tests:** unable to parse junit.xml\n";
+                    exit(0);
+                }
+                $cases =$sx->xpath("//testcase") ?: [];
+                $tests = count($cases);$failures = 0;
+                $errors = 0;
+                $skipped = 0;
+                foreach ($cases as$case) {
+                    if (isset($case->failure)) {$failures++; }
+                    if (isset($case->error)) {$errors++; }
+                    if (isset($case->skipped)) {$skipped++; }
+                }
+                echo "- **Tests:** {$tests} | **Failures:** {$failures} | **Errors:** {$errors} | **Skipped:** {$skipped}\n";
+              '
+            fi
+            echo ""
+            echo '```text'
+            sed -E 's/\x1B\[[0-9;]*[mK]//g' build/phpunit/coverage.txt 2>/dev/null | tail -n 30 || true
+            echo '```'
+            echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Test & Coverage Artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: phpunit-reports-${{ github.run_id }}
+          path: |
+            build/phpunit/
+            build/coverage-html/
+          retention-days: 14
 
   docker-build:
     name: Docker Build
