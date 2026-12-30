@@ -114,18 +114,37 @@ jobs:
               $advisories = $data["advisories"] ?? [];
               $count = 0;
               $rows = [];
+              $bySeverity = [
+                  "critical" => 0,
+                  "high" => 0,
+                  "medium" => 0,
+                  "low" => 0,
+              ];
               foreach ($advisories as $pkg => $items) {
                   if (!is_array($items)) { continue; }
                   foreach ($items as $adv) {
                       $count++;
+                      $severity = strtolower(trim((string) ($adv["severity"] ?? "")));
+                      if ($severity === "") {
+                          $severity = "unknown";
+                      }
+                      $bySeverity[$severity] = ($bySeverity[$severity] ?? 0) + 1;
+
                       $id = $adv["cve"] ?? $adv["advisoryId"] ?? "n/a";
-                      $title = str_replace(["|", "\r", "\n"], ["\\|", " ", " "], $adv["title"] ?? "");
-                      $rows[] = "| `{$pkg}` | `{$id}` | {$title} |";
+                      $title = str_replace(["\vert{}", "\r", "\n"], ["\\Vert{}", " ", " "], $adv["title"] ?? "");
+                      $rows[] = "| `{$pkg}` | `{$id}` | " . ucfirst($severity) . " \vert{} {$title} |";
                   }
               }
               echo "- **Advisories found:** {$count}\n";
+
+              $parts = [];
+              foreach ($bySeverity as$sev => $total) {
+                  $parts[] = ucfirst($sev) . ": {$total}";
+              }
+              echo "- **By severity:** " . implode(" | ", $parts) . "\n";
+
               if ($count > 0) {
-                  echo "\n| Package | Advisory | Summary |\n| --- | --- | --- |\n";
+                  echo "\n| Package | Advisory | Severity | Summary |\n| --- | --- | --- | --- |\n";
                   echo implode("\n", $rows) . "\n";
               }
             '
