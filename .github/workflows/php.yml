@@ -135,13 +135,12 @@ jobs:
                       $rows[] = "| `{$pkg}` | `{$id}` | " . ucfirst($severity) . " | {$title} |";
                   }
               }
-              echo "- **Advisories found:** {$count}\n";
 
               $parts = [];
               foreach ($bySeverity as$sev => $total) {
                   $parts[] = ucfirst($sev) . ": {$total}";
               }
-              echo "- **By severity:** " . implode(" | ", $parts) . "\n";
+              echo "### Security findings:** {$count}, " . implode(", ", $parts) . "\n";
 
               if ($count > 0) {
                   echo "\n| Package | Advisory | Severity | Summary |\n| --- | --- | --- | --- |\n";
