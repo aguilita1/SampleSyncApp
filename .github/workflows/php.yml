@@ -87,6 +87,7 @@ jobs:
         id: phpunit
         run: |
               mkdir -p build/phpunit build/coverage-html
+              set -o pipefail
               NO_COLOR=1 vendor/bin/phpunit \
                 --configuration tests/phpunit.xml \
                 --bootstrap vendor/autoload.php \
