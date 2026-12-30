@@ -76,6 +76,54 @@ jobs:
       - name: Verify Composer dependencies
         run: composer check-platform-reqs
 
+      - name: Composer Security Audit
+        id: composer_audit
+        continue-on-error: true
+        run: |
+          mkdir -p build/audit
+          set +e
+          composer audit --locked --format=json > build/audit/composer-audit.json
+          rc=$?
+          set -e
+          echo "exit_code=${rc}" >> "$GITHUB_OUTPUT"
+          if [ "$rc" -ne 0 ] && [ ! -s build/audit/composer-audit.json ]; then
+            echo "Composer audit failed without JSON output (exit ${rc})" >&2
+            exit "$rc"
+          fi
+
+      - name: Publish Composer Audit Summary
+        if: always() && hashFiles('build/audit/composer-audit.json') != ''
+        run: |
+          {
+            echo "### Composer Security Audit"
+            echo "- **Audit exit code:** ${{ steps.composer_audit.outputs.exit_code }}"
+            php -r '
+              $raw = @file_get_contents("build/audit/composer-audit.json");
+              $data = json_decode($raw ?: "", true);
+              if (!is_array($data)) {
+                  echo "- Unable to parse composer-audit.json\n";
+                  exit(0);
+              }
+              $advisories = $data["advisories"] ?? [];
+              $count = 0;
+              $rows = [];
+              foreach ($advisories as $pkg => $items) {
+                  if (!is_array($items)) { continue; }
+                  foreach ($items as $adv) {
+                      $count++;
+                      $id = $adv["cve"] ?? $adv["advisoryId"] ?? "n/a";
+                      $title = str_replace(["|", "\r", "\n"], ["\\|", " ", " "], $adv["title"] ?? "");
+                      $rows[] = "| `{$pkg}` | `{$id}` | {$title} |";
+                  }
+              }
+              echo "- **Advisories found:** {$count}\n";
+              if ($count > 0) {
+                  echo "\n| Package | Advisory | Summary |\n| --- | --- | --- |\n";
+                  echo implode("\n", $rows) . "\n";
+              }
+            '
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: PHPStan
         run: |
           vendor/bin/phpstan analyse \
