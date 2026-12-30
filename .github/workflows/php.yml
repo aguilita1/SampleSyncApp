@@ -121,7 +121,7 @@ jobs:
       - name: Flatten JUnit XML for Check Reporter
         if: always() && hashFiles('build/phpunit/junit.xml') != ''
         run: |
-          python3 scripts/flatten_junit.py \
+          python3 .github/scripts/flatten_junit.py \
             build/phpunit/junit.xml \
             build/phpunit/junit-flat.xml \
             "${{ github.workspace }}"
