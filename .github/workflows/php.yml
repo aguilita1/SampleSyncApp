@@ -118,25 +118,17 @@ jobs:
             echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Flatten JUnit XML for Check Reporter
-        if: always() && hashFiles('build/phpunit/junit.xml') != ''
-        run: |
-          python3 .github/scripts/flatten_junit.py \
-            build/phpunit/junit.xml \
-            build/phpunit/junit-flat.xml \
-            "${{ github.workspace }}"
-
       - name: Annotate PR Checks from JUnit
-        if: always() && hashFiles('build/phpunit/junit-flat.xml') != ''
-        uses: dorny/test-reporter@v1
+        if: always() && hashFiles('build/phpunit/junit.xml') != ''
+        uses: dorny/test-reporter@v3.3.3
         with:
           name: PHPUnit Results
-          path: build/phpunit/junit-flat.xml
+          path: build/phpunit/junit.xml
           reporter: java-junit
 
       - name: Upload Test & Coverage Artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: phpunit-reports-${{ github.run_id }}
           path: |
