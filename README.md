@@ -16,6 +16,9 @@ A reference implementation to demonstrate how to use GitHub Actions with a simpl
 - Verify platform requirements `composer check-platform-reqs`
 - PHP Static Analysis `vendor/bin/phpstan` [v2.4.1](https://github.com/phpstan/phpstan/releases) 
 - PHPUnit Tests with coverage `vendor/bin/phpunit` [v13.5.6](https://github.com/sebastianbergmann/phpunit/releases) 
+- Annotate PR Checks from JUnit [`dorny/test-reporter@v3.3.3`](https://github.com/dorny/test-reporter)
+- Publish Step Summary [`$GITHUB_STEP_SUMMARY`](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands)
+- Upload Test & Coverage Artifacts [`actions/upload-artifact@v7`](https://github.com/marketplace/actions/upload-artifact)
 
 ### Docker Build & Security (`docker-build`)
 - Set up QEMU [`docker/setup-qemu-action@v4`](https://github.com/marketplace/actions/docker-setup-qemu)
