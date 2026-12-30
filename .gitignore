@@ -58,5 +58,5 @@ results.xml
 vendor/autoload.php
 vendor/*
 
-# Ignore test coverage results
-tests/_coverage/*
+# Ignore build artifacts like test coverage results
+build/*

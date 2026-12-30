@@ -95,6 +95,7 @@ jobs:
                 --coverage-html build/coverage-html \
                 --coverage-text | tee build/phpunit/coverage.txt
 
+
       - name: Publish Step Summary
         if: always()
         run: |
@@ -116,6 +117,12 @@ jobs:
             echo '```'
             echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Inspect JUnit XML
+        if: always()
+        run: |
+          ls -la build/phpunit/junit.xml 2>/dev/null || echo "junit.xml missing"
+          head -n 40 build/phpunit/junit.xml 2>/dev/null || true
 
       - name: Annotate PR Checks from JUnit
         if: always() && hashFiles('build/phpunit/junit.xml') != ''
