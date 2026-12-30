@@ -130,7 +130,6 @@ jobs:
 
               $advisories = $data["advisories"];
               $count = 0;
-              $rows = [];
 
               $bySeverity = [
                   "critical" => 0,
@@ -175,9 +174,6 @@ jobs:
                           ["\\|", " ", " "],
                           $title
                       );
-
-                      $rows[] = "| `{$pkg}` | `{$id}` | " .
-                          ucfirst($severity) . " | {$title} |";
                   }
               }
 
@@ -202,12 +198,6 @@ jobs:
 
               echo "### {$count} security findings, " .
                   implode(", ", $parts) . "\n";
-
-              if ($count > 0) {
-                  echo "\n| Package | Advisory | Severity | Summary |\n";
-                  echo "| --- | --- | --- | --- |\n";
-                  echo implode("\n", $rows) . "\n";
-              }
             '
 
             echo ""
