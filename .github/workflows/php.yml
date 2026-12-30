@@ -132,7 +132,7 @@ jobs:
 
                       $id = $adv["cve"] ?? $adv["advisoryId"] ?? "n/a";
                       $title = str_replace(["\vert{}", "\r", "\n"], ["\\Vert{}", " ", " "], $adv["title"] ?? "");
-                      $rows[] = "| `{$pkg}` | `{$id}` | " . ucfirst($severity) . " \vert{} {$title} |";
+                      $rows[] = "| `{$pkg}` | `{$id}` | " . ucfirst($severity) . " | {$title} |";
                   }
               }
               echo "- **Advisories found:** {$count}\n";
