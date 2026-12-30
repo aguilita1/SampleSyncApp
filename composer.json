@@ -21,7 +21,7 @@
   },
   "require": {
     "php": ">=8.6",
-    "guzzlehttp/guzzle": "8.5.1",
+    "guzzlehttp/guzzle": "~8.5.0",
     "react/event-loop":"^1.5.0",
     "monolog/monolog":"^3.7.0"
   },
