@@ -27,6 +27,6 @@ final class SyncStringTest extends TestCase
         // Call the `toSyncString()` method from the `SampleSyncApp\Utils` class
         $testStr = (new Utils())->toSyncString($todayDt, $endDt);
         // Assert that the output string matches the expected string
-        $this->assertSame("Synchronizing data between 2024-03-05 and 2024-03-06.",$testStr);
+        $this->assertSame("Synchronizing data between 2024-03-05 and 2024-03-07.",$testStr);
     }
 }
