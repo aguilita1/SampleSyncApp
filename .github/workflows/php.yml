@@ -83,8 +83,9 @@ jobs:
           mkdir -p build/audit
           set +e
           composer audit --locked --format=json > build/audit/composer-audit.json
-          composer audit --locked --format=plain > build/audit/composer.txt
           rc=$?
+          composer audit --locked --format=plain > build/audit/composer.txt
+          plain_rc=$?
           set -e
           echo "exit_code=${rc}" >> "$GITHUB_OUTPUT"
           if [ "$rc" -ne 0 ]; then
@@ -92,6 +93,9 @@ jobs:
               echo "Composer audit failed without JSON output (exit ${rc})" >&2
             fi
             exit "$rc"
+          fi
+          if [ "$plain_rc" -ne 0 ] && [ ! -s build/audit/composer.txt ]; then
+            echo "Composer audit plain output failed (exit ${plain_rc})" >&2
           fi
 
       - name: Publish Composer Audit Summary
@@ -125,6 +129,17 @@ jobs:
                   echo implode("\n", $rows) . "\n";
               }
             '
+            echo ""
+            echo "<details><summary>Security Audit Details</summary>"
+            echo ""
+            echo '```text'
+            if [ -s build/audit/composer.txt ]; then
+              sed -E 's/\x1B\[[0-9;]*[mK]//g' build/audit/composer.txt
+            else
+              echo "No composer.txt audit output available."
+            fi
+            echo '```'
+            echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: PHPStan
@@ -192,7 +207,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: phpunit-reports-${{ github.run_id }}
+          name: build-reports-${{ github.run_id }}
           path: |
             build/phpunit/
             build/coverage-html/
