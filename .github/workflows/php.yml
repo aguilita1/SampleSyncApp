@@ -85,7 +85,6 @@ jobs:
 
       - name: PHPUnit Tests
         id: phpunit
-        continue-on-error: true
         run: |
               mkdir -p build/phpunit build/coverage-html
               NO_COLOR=1 vendor/bin/phpunit \
