@@ -81,19 +81,28 @@ jobs:
         run: |
           mkdir -p build/audit
           set +e
-          composer audit --locked --format=js1on > build/audit/composer-audit.json
+          composer audit --locked --format=json > build/audit/composer-audit.json
           rc=$?
           composer audit --locked --format=plain > build/audit/composer-audit.txt
           plain_rc=$?
           set -e
+
           echo "exit_code=${rc}" >> "$GITHUB_OUTPUT"
-          if [ "$rc" -ne 0 ] && [ ! -s build/audit/composer-audit.json ]; then
-            echo "::error::Composer audit JSON failed without output (exit ${rc})"
-            exit "$rc"
+
+          # JSON report is mandatory, regardless of audit findings.
+          if [ ! -s build/audit/composer-audit.json ] ||
+             ! jq -e 'type == "object" and (.advisories | type == "object")' \
+               build/audit/composer-audit.json > /dev/null; then
+            echo "::error::Composer audit JSON report missing or invalid (exit ${rc})"
+            exit 1
           fi
-          if [ "$plain_rc" -ne 0 ] && [ ! -s build/audit/composer-audit.txt ]; then
-            echo "::error::Composer audit plain failed without output (exit ${plain_rc})"
+
+          # Plain report is supplementary.
+          if [ "$plain_rc" -ne 0 ] || [ ! -s build/audit/composer-audit.txt ]; then
+            echo "::warning::Composer plain audit report unavailable (exit ${plain_rc})"
           fi
+
+          echo "Composer audit completed (exit ${rc})"
 
       - name: Publish Security Audit Summary
         if: always()
@@ -216,8 +225,8 @@ jobs:
 
               if ($failedSecurityGate) {
                   echo "> [!CAUTION]\n";
-                  echo "> Exceeded minimal accepted security posture. Expected less than 0 critical and less than 25 high findings. Found {$criticalCount} critical and {$highCount} high findings.\n\n";
-                  fwrite(STDERR, "::error::Security audit gate failed: critical={$critical} (max 0), high={$high} (max 25)\n");
+                  echo "> Exceeded accepted security thresholds. Expected less than 0 critical and less than 25 high findings. Found {$criticalCount} critical and {$highCount} high findings.\n\n";
+                  fwrite(STDERR, "::error::Security audit gate failed: critical={$criticalCount} (max 0), high={$highCount} (max 25)\n");
                   exit(1);
               }
             ' || gate_failed=$?
