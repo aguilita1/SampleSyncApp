@@ -84,7 +84,7 @@ jobs:
           set +e
           composer audit --locked --format=json > build/audit/composer-audit1.json
           rc=$?
-          composer audit --locked --format=plain > build/audit/composer.txt
+          composer audit --locked --format=plain > build/audit/composer1.txt
           plain_rc=$?
           set -e
           echo "exit_code=${rc}" >> "$GITHUB_OUTPUT"
@@ -105,7 +105,7 @@ jobs:
           {
             php -r '
               function unknown(string $reason): void {
-                  echo "## Security Audit Failure";
+                  echo "## Security Audit Failure\n";
                   echo "![Composer Security Audit](https://img.shields.io/badge/Security_Audit-Unknown-orange)\n\n";
                   echo "- {$reason}\n";
                   exit(0);
