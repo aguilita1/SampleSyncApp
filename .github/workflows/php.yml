@@ -78,7 +78,6 @@ jobs:
 
       - name: Composer Security Audit
         id: composer_audit
-        continue-on-error: true
         run: |
           mkdir -p build/audit
           set +e
