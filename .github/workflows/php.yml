@@ -112,10 +112,7 @@ jobs:
                   exit(0);
               }
 
-              $composerAuditJsonFile = "build/audit/composer-audit.json";
-              $composerAuditTxtFile = "build/audit/composer-audit.txt";
-
-              $raw = @file_get_contents($composerAuditJsonFile);
+              $raw = @file_get_contents("build/audit/composer-audit.json");
 
               if ($raw === false) {
                   unknown("Security audit JSON file is missing or unreadable.");
@@ -208,9 +205,8 @@ jobs:
             echo ""
             echo '```text'
 
-            if [ -s $composerAuditTxtFile ]; then
-              sed -E 's/\x1B\[[0-9;]*[mK]//g' $composerAuditTxtFile
-              echo "test"
+            if [ -s build/audit/composer-audit.txt ]; then
+              sed -E 's/\x1B\[[0-9;]*[mK]//g' build/audit/composer-audit.txt
             else
               echo "No composer-audit.txt output available."
             fi
