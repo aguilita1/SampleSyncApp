@@ -112,6 +112,12 @@ jobs:
                               "severity" => "",
                               "title" => "Advisory with blank severity",
                           ],
+                          [
+                              "advisoryId" => "PKSA-test-0001",
+                              "cve" => "CVE-2026-0002",
+                              "severity" => "",
+                              "title" => "Advisory with blank severity 2",
+                          ],
                       ],
                   ],
                   "abandoned" => [],
