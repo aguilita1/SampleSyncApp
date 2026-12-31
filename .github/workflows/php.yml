@@ -223,6 +223,7 @@ jobs:
               $criticalCount = $bySeverity["critical"] ?? 0;
               $highCount = $bySeverity["high"] ?? 0;
               $failedSecurityGate = ($criticalCount > 0) || ($highCount > 25);
+              fwrite(STDERR, "::error::Security audit gate failed: critical={$criticalCount} (max 0), high={$highCount} (max 25)\n");
 
               // Generate Shields.io badge
               if ($failedSecurityGate) {
