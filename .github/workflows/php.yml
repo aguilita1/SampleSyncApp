@@ -82,7 +82,7 @@ jobs:
         run: |
           mkdir -p build/audit
           set +e
-          composer audit --locked --format=json > build/audit/composer-audit1.json
+          composer audit --locked --format=json > build/audit/composer-audit.json
           rc=$?
           composer audit --locked --format=plain > build/audit/composer-audit.txt
           plain_rc=$?
@@ -103,30 +103,6 @@ jobs:
         run: |
           {
             php -r '
-            $payload = [
-                  "advisories" => [
-                      "guzzlehttp/guzzle" => [
-                          [
-                              "advisoryId" => "PKSA-test-0000",
-                              "cve" => "CVE-2026-0001",
-                              "severity" => "",
-                              "title" => "Advisory with blank severity",
-                          ],
-                          [
-                              "advisoryId" => "PKSA-test-0001",
-                              "cve" => "CVE-2026-0002",
-                              "severity" => "",
-                              "title" => "Advisory with blank severity 2",
-                          ],
-                      ],
-                  ],
-                  "abandoned" => [],
-              ];
-              file_put_contents(
-                  "build/audit/composer-audit.json",
-                  json_encode($payload, JSON_PRETTY_PRINT) . PHP_EOL
-              );
-
               function unknown(string $reason): void {
                   echo "## Security Audit Failure\n";
                   echo "![Composer Security Audit](https://img.shields.io/badge/Security_Audit-Unknown-orange)\n\n";
@@ -283,11 +259,11 @@ jobs:
                     echo "- **Tests:** unable to parse junit.xml\n";
                     exit(0);
                 }
-                $cases =$sx->xpath("//testcase") ?: [];
+                $cases = $sx->xpath("//testcase") ?: [];
                 $tests = count($cases);$failures = 0;
                 $errors = 0;
                 $skipped = 0;
-                foreach ($cases as$case) {
+                foreach ($cases as $case) {
                     if (isset($case->failure)) {$failures++; }
                     if (isset($case->error)) {$errors++; }
                     if (isset($case->skipped)) {$skipped++; }
