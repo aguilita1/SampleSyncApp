@@ -14,6 +14,7 @@ A reference implementation to demonstrate how to use GitHub Actions with a simpl
 - Cache Composer dependencies [`actions/cache@v6`](https://github.com/marketplace/actions/cache)
 - Install Composer dependencies `composer install`
 - Verify platform requirements `composer check-platform-reqs`
+- Composer Security Audit `composer audit --locked`
 - PHP Static Analysis `vendor/bin/phpstan` [v2.4.1](https://github.com/phpstan/phpstan/releases) 
 - PHPUnit Tests with coverage `vendor/bin/phpunit` [v13.5.6](https://github.com/sebastianbergmann/phpunit/releases) 
 - Annotate PR Checks from JUnit [`dorny/test-reporter@v3.3.3`](https://github.com/dorny/test-reporter)
