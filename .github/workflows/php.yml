@@ -103,7 +103,7 @@ jobs:
           fi
 
           # Plain report is supplementary.
-          if [ "$plain_rc" -ne 0 ] || [ ! -s build/audit/composer-audit.txt ]; then
+          if [ ! -s build/audit/composer-audit.txt ]; then
             echo "::warning::Composer plain audit report unavailable (exit ${plain_rc})"
           fi
 
