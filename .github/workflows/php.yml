@@ -3,15 +3,15 @@ name: Continuous Integration
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
     paths-ignore:
-      - '**.md'
-      - '.github/release.yml'
+      - "**.md"
+      - ".github/release.yml"
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
     paths-ignore:
-      - '**.md'
-      - '.github/release.yml'
+      - "**.md"
+      - ".github/release.yml"
 env:
   APP_NAME: samplesyncapp
 permissions:
@@ -26,8 +26,8 @@ jobs:
     name: PHP Quality Checks
     runs-on: ubuntu-latest
     permissions:
-          contents: read
-          checks: write
+      contents: read
+      checks: write
 
     steps:
       - name: Checkout repository
@@ -38,7 +38,7 @@ jobs:
         env:
           fail-fast: true
         with:
-          php-version: '8.6'
+          php-version: "8.6"
           extensions: mbstring
           coverage: xdebug
           ini-values: memory_limit=-1
@@ -76,6 +76,198 @@ jobs:
       - name: Verify Composer dependencies
         run: composer check-platform-reqs
 
+      - name: Composer Security Audit
+        id: composer_audit
+        run: |
+          mkdir -p build/audit
+          set +e
+          composer audit --locked --format=json > build/audit/composer-audit.json
+          rc=$?
+          composer audit --locked --format=plain > build/audit/composer-audit.txt
+          plain_rc=$?
+          set -e
+
+          echo "exit_code=${rc}" >> "$GITHUB_OUTPUT"
+
+          # JSON report is mandatory, regardless of audit findings.
+          if [ ! -s build/audit/composer-audit.json ] ||
+             ! jq -e '
+               type == "object" and
+               (
+                 (.advisories | type == "array") or
+                 (.advisories | type == "object")
+               )
+             ' build/audit/composer-audit.json > /dev/null; then
+            echo "::error::Composer audit JSON report missing or invalid (exit ${rc})"
+            exit 1
+          fi
+
+          # Plain report is supplementary.
+          if [ ! -s build/audit/composer-audit.txt ]; then
+            echo "::warning::Composer plain audit report unavailable (exit ${plain_rc})"
+          fi
+
+          echo "Composer audit completed (exit ${rc})"
+
+      - name: Publish Security Audit Summary
+        if: always()
+        run: |
+          set -o pipefail
+          gate_failed=0
+          {
+            php -r '
+              $maxCriticalThreshold = 0;
+              $maxHighThreshold = 25;
+              function unknown(string $reason): void {
+                  echo "## Security Audit Failure\n";
+                  echo "![Composer Security Audit](https://img.shields.io/badge/Security_Audit-Unknown-orange)\n\n";
+                  echo "> [!WARNING]\n";
+                  echo "> {$reason}\n";
+                  fwrite(STDERR, "::error::{$reason}\n");
+                  exit(2);
+              }
+
+              $raw = @file_get_contents("build/audit/composer-audit.json");
+
+              if ($raw === false) {
+                  unknown("Security audit JSON file is missing or unreadable.");
+              }
+
+              $data = json_decode($raw, true);
+
+              if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+                  unknown("Unable to parse composer-audit.json: " . json_last_error_msg());
+              }
+
+              if (!isset($data["advisories"]) || !is_array($data["advisories"])) {
+                  unknown("Missing or invalid advisories data in composer-audit.json.");
+              }
+
+              $advisories = $data["advisories"];
+              $count = 0;
+
+              $bySeverity = [
+                  "critical" => 0,
+                  "high" => 0,
+                  "medium" => 0,
+                  "low" => 0,
+              ];
+
+              foreach ($advisories as $pkg => $items) {
+                  if (!is_string($pkg) || !is_array($items)) {
+                      unknown("Malformed package advisory data in composer-audit.json.");
+                  }
+
+                  foreach ($items as $adv) {
+                      if (!is_array($adv)) {
+                          unknown("Malformed advisory entry for package `{$pkg}`.");
+                      }
+
+                      $severity = strtolower(trim((string) ($adv["severity"] ?? "")));
+
+                      if ($severity === "") {
+                          $severity = "unknown";
+                      }
+
+                      $count++;
+                      $bySeverity[$severity] = ($bySeverity[$severity] ?? 0) + 1;
+
+                      $id = $adv["cve"] ?? $adv["advisoryId"] ?? "n/a";
+
+                      if (!is_scalar($id)) {
+                          unknown("Malformed advisory identifier for package `{$pkg}`.");
+                      }
+
+                      $title = $adv["title"] ?? "";
+
+                      if (!is_string($title)) {
+                          unknown("Malformed advisory title for package `{$pkg}`.");
+                      }
+
+                      $title = str_replace(
+                          ["|", "\r", "\n"],
+                          ["\\|", " ", " "],
+                          $title
+                      );
+                  }
+              }
+
+              $parts = [];
+
+              foreach ($bySeverity as $sev => $total) {
+                  if ($sev === "unknown") {
+                      continue;
+                  }
+                  $parts[] = "{$total} " . ucfirst($sev);
+              }
+
+              if (($bySeverity["unknown"] ?? 0) > 0) {
+                  $parts[] = $bySeverity["unknown"] . " Unknown";
+              }
+
+              if ($count > 0) {
+                echo "## {$count} Security Findings Found (" .
+                  implode(", ", $parts) . ")\n";
+              } else {
+                echo "## No Security Findings Found\n";
+              }
+
+              // Fail Security Gate when threshold exceeded
+              $criticalCount = $bySeverity["critical"] ?? 0;
+              $highCount = $bySeverity["high"] ?? 0;
+              $failedSecurityGate = ($criticalCount > $maxCriticalThreshold) || ($highCount > $maxHighThreshold);
+
+              // Generate Shields.io badge
+              if ($failedSecurityGate) {
+                  $status = "Failed";
+                  $color = "red";
+              } elseif ($count > 0) {
+                  $status = "Warning";
+                  $color = "orange";
+              } else {
+                  $status = "Passed";
+                  $color = "brightgreen";
+              }
+
+              $badge = "https://img.shields.io/badge/" .
+                  "Security_Audit-{$status}-{$color}";
+
+              echo "![Composer Security Audit]({$badge})\n\n";
+
+              if ($failedSecurityGate) {
+                  echo "> [!CAUTION]\n";
+                  echo "> Exceeded accepted security thresholds. " .
+                  "Expected {$maxCriticalThreshold} critical and no more than {$maxHighThreshold} high findings. " .
+                  "Found {$criticalCount} critical and {$highCount} high findings.\n\n";
+                  fwrite(STDERR, "::error::Security audit gate failed: critical={$criticalCount} (max {$maxCriticalThreshold}), high={$highCount} (max {$maxHighThreshold})\n");
+              }
+
+              if ($count > 0) {
+                  echo "\n<details><summary>Security Audit Details</summary>\n\n";
+                  echo "```text\n";
+
+                  $plain = @file_get_contents("build/audit/composer-audit.txt");
+
+                  if ($plain !== false && trim($plain) !== "") {
+                      echo preg_replace("/\x1B\[[0-9;]*[mK]/", "", $plain);
+                  } else {
+                      echo "No composer-audit.txt output available.\n";
+                  }
+
+                  echo "\n```\n</details>\n";
+              }
+
+              // Return failure only after publishing the complete summary
+              if ($failedSecurityGate) {
+                  exit(1);
+              }
+            ' || gate_failed=$?
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$gate_failed" -ne 0 ]; then
+            exit "$gate_failed"
+          fi
+
       - name: PHPStan
         run: |
           vendor/bin/phpstan analyse \
@@ -86,15 +278,15 @@ jobs:
       - name: PHPUnit Tests
         id: phpunit
         run: |
-              mkdir -p build/phpunit build/coverage-html
-              set -o pipefail
-              NO_COLOR=1 vendor/bin/phpunit \
-                --configuration tests/phpunit.xml \
-                --bootstrap vendor/autoload.php \
-                --colors=never \
-                --log-junit build/phpunit/junit.xml \
-                --coverage-html build/coverage-html \
-                --coverage-text | tee build/phpunit/coverage.txt
+          mkdir -p build/phpunit build/coverage-html
+          set -o pipefail
+          NO_COLOR=1 vendor/bin/phpunit \
+            --configuration tests/phpunit.xml \
+            --bootstrap vendor/autoload.php \
+            --colors=never \
+            --log-junit build/phpunit/junit.xml \
+            --coverage-html build/coverage-html \
+            --coverage-text | tee build/phpunit/coverage.txt
 
       - name: Annotate PR Checks from JUnit
         if: always() && hashFiles('build/phpunit/junit.xml') != ''
@@ -104,7 +296,7 @@ jobs:
           path: build/phpunit/junit.xml
           reporter: java-junit
 
-      - name: Publish Step Summary
+      - name: Publish Test Summary
         if: always()
         run: |
           {
@@ -118,11 +310,11 @@ jobs:
                     echo "- **Tests:** unable to parse junit.xml\n";
                     exit(0);
                 }
-                $cases =$sx->xpath("//testcase") ?: [];
+                $cases = $sx->xpath("//testcase") ?: [];
                 $tests = count($cases);$failures = 0;
                 $errors = 0;
                 $skipped = 0;
-                foreach ($cases as$case) {
+                foreach ($cases as $case) {
                     if (isset($case->failure)) {$failures++; }
                     if (isset($case->error)) {$errors++; }
                     if (isset($case->skipped)) {$skipped++; }
@@ -137,14 +329,15 @@ jobs:
             echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload Test & Coverage Artifacts
+      - name: Upload Build Artifacts
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: phpunit-reports-${{ github.run_id }}
+          name: build-reports-${{ github.run_id }}
           path: |
             build/phpunit/
             build/coverage-html/
+            build/audit/
           retention-days: 14
 
   docker-build:
@@ -172,12 +365,12 @@ jobs:
         with:
           images: ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/${{ env.APP_NAME }}
           flavor: |
-              latest=auto
+            latest=auto
           tags: |
-              type=edge,branch=main
-              type=raw,value=edge,enable=${{ github.event_name == 'pull_request' }}
-              type=raw,value=edge-{{branch}},enable=${{ github.ref_type == 'branch' && github.event_name != 'pull_request' && github.ref != format('refs/heads/{0}', 'main') }}
-              type=semver,pattern={{version}}
+            type=edge,branch=main
+            type=raw,value=edge,enable=${{ github.event_name == 'pull_request' }}
+            type=raw,value=edge-{{branch}},enable=${{ github.ref_type == 'branch' && github.event_name != 'pull_request' && github.ref != format('refs/heads/{0}', 'main') }}
+            type=semver,pattern={{version}}
 
       - name: Login to Docker Hub
         uses: docker/login-action@v4
