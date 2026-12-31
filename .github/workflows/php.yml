@@ -82,7 +82,7 @@ jobs:
         run: |
           mkdir -p build/audit
           set +e
-          composer audit --locked --format=json > build/audit/composer.txt
+          composer audit --locked --format=json > build/audit/composer-audit.txt
           rc=$?
           composer audit --locked --format=plain > build/audit/composer-audit.json
           plain_rc=$?
@@ -94,7 +94,7 @@ jobs:
             fi
             exit "$rc"
           fi
-          if [ "$plain_rc" -ne 0 ] && [ ! -s build/audit/composer.txt ]; then
+          if [ "$plain_rc" -ne 0 ] && [ ! -s build/audit/composer-audit.txt ]; then
             echo "Composer audit plain output failed (exit ${plain_rc})" >&2
           fi
 
@@ -107,11 +107,15 @@ jobs:
               function unknown(string $reason): void {
                   echo "## Security Audit Failure\n";
                   echo "![Composer Security Audit](https://img.shields.io/badge/Security_Audit-Unknown-orange)\n\n";
-                  echo "- {$reason}\n";
+                  echo "> [!CAUTION]\n";
+                  echo "> {$reason}\n";
                   exit(0);
               }
 
-              $raw = @file_get_contents("build/audit/composer-audit.json");
+              $composerAuditJsonFile = "build/audit/composer-audit.json";
+              $composerAuditTxtFile = "build/audit/composer-audit.txt";
+
+              $raw = @file_get_contents($composerAuditJsonFile);
 
               if ($raw === false) {
                   unknown("Security audit JSON file is missing or unreadable.");
@@ -204,10 +208,10 @@ jobs:
             echo ""
             echo '```text'
 
-            if [ -s build/audit/composer.txt ]; then
-              sed -E 's/\x1B\[[0-9;]*[mK]//g' build/audit/composer.txt
+            if [ -s $composerAuditTxtFile ]; then
+              sed -E 's/\x1B\[[0-9;]*[mK]//g' $composerAuditTxtFile
             else
-              echo "No composer.txt audit output available."
+              echo "No composer-audit.txt output available."
             fi
 
             echo '```'
