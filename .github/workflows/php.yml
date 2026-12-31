@@ -81,7 +81,7 @@ jobs:
         run: |
           mkdir -p build/audit
           set +e
-          composer audit --locked --format=json > build/audit/composer-audit.json
+          composer audit --locked --format=js1on > build/audit/composer-audit.json
           rc=$?
           composer audit --locked --format=plain > build/audit/composer-audit.txt
           plain_rc=$?
