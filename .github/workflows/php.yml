@@ -105,6 +105,7 @@ jobs:
           {
             php -r '
               function unknown(string $reason): void {
+                  echo "## Security Audit Failure";
                   echo "![Composer Security Audit](https://img.shields.io/badge/Security_Audit-Unknown-orange)\n\n";
                   echo "- {$reason}\n";
                   exit(0);
