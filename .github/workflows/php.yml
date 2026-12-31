@@ -116,6 +116,11 @@ jobs:
           gate_failed=0
           {
             php -r '
+              // TODO: TEST CODE DELETE
+              $d = json_decode(file_get_contents("build/audit/composer-audit.json"), true);
+              $d["advisories"]["guzzlehttp/guzzle"][]["severity"] = "critical";
+              file_put_contents("build/audit/composer-audit.json", json_encode($d));
+
               function unknown(string $reason): void {
                   echo "## Security Audit Failure\n";
                   echo "![Composer Security Audit](https://img.shields.io/badge/Security_Audit-Unknown-orange)\n\n";
