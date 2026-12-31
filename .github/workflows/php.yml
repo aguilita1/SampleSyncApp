@@ -107,7 +107,12 @@ jobs:
             $payload = [
                   "advisories" => [
                       "guzzlehttp/guzzle" => [
-                          null,
+                          [
+                              "advisoryId" => "PKSA-test-0000",
+                              "cve" => ["CVE-2026-0001"],
+                              "severity" => "high",
+                              "title" => "Malformed advisory identifier",
+                          ],
                       ],
                   ],
                   "abandoned" => [],
