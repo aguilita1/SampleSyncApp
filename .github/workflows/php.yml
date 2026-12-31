@@ -242,7 +242,7 @@ jobs:
                   $plain = @file_get_contents("build/audit/composer-audit.txt");
 
                   if ($plain !== false && trim($plain) !== "") {
-                      echo preg_replace('/\x1B\[[0-9;]*[mK]/', '', $plain);
+                      echo preg_replace("/\x1B\[[0-9;]*[mK]/", "", $plain);
                   } else {
                       echo "No composer-audit.txt output available.\n";
                   }
