@@ -101,14 +101,17 @@ jobs:
       - name: Publish Security Audit Summary
         if: always()
         run: |
+          set -o pipefail
+          gate_failed=0
           {
             php -r '
               function unknown(string $reason): void {
                   echo "## Security Audit Failure\n";
                   echo "![Composer Security Audit](https://img.shields.io/badge/Security_Audit-Unknown-orange)\n\n";
-                  echo "> [!CAUTION]\n";
+                  echo "> [!WARNING]\n";
                   echo "> {$reason}\n";
-                  exit(0);
+                  fwrite(STDERR, "::error::{$reason}\n");
+                  exit(2);
               }
 
               $raw = @file_get_contents("build/audit/composer-audit.json");
@@ -192,15 +195,35 @@ jobs:
               echo "## {$count} Security Findings, " .
                   implode(", ", $parts) . "\n";
 
+              // Fail Security Gate when threshold exceeded
+              $criticalCount = $bySeverity["critical"] ?? 0;
+              $highCount = $bySeverity["high"] ?? 0;
+              $failedSecurityGate = ($criticalCount > 0) || ($highCount > 25);
+
               // Generate Shields.io badge
-              $status = $count === 0 ? "Passed" : "{$count}_Failed";
-              $color = $count === 0 ? "brightgreen" : "red";
+              if ($failedSecurityGate) {
+                  $status = "Failed";
+                  $color = "red";
+              } elseif ($count > 0) {
+                  $status = "Warning";
+                  $color = "orange";
+              } else {
+                  $status = "Passed";
+                  $color = "brightgreen";
+              }
 
               $badge = "https://img.shields.io/badge/" .
                   "Security_Audit-{$status}-{$color}";
 
               echo "![Composer Security Audit]({$badge})\n\n";
-            '
+
+              if ($failedSecurityGate) {
+                  echo "> [!CAUTION]\n";
+                  echo "> Exceeded minimal accepted security posture. Expected less than 0 critical and less than 25 high findings. Found {$criticalCount} critical and {$highCount} high findings.\n\n";
+                  fwrite(STDERR, "::error::Security audit gate failed: critical={$critical} (max 0), high={$high} (max 25)\n");
+                  exit(1);
+              }
+            ' || gate_failed=$?
 
             echo ""
             echo "<details><summary>Security Audit Details</summary>"
@@ -216,6 +239,10 @@ jobs:
             echo '```'
             echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$gate_failed" -ne 0 ]; then
+            exit "$gate_failed"
+          fi
 
       - name: PHPStan
         run: |
