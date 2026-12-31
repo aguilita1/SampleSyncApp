@@ -234,21 +234,22 @@ jobs:
                   fwrite(STDERR, "::error::Security audit gate failed: critical={$criticalCount} (max 0), high={$highCount} (max 25)\n");
                   exit(1);
               }
+
+              if ($count > 0) {
+                  echo "\n<details><summary>Security Audit Details</summary>\n\n";
+                  echo "```text\n";
+
+                  $plain = @file_get_contents("build/audit/composer-audit.txt");
+
+                  if ($plain !== false && trim($plain) !== "") {
+                      echo preg_replace('/\x1B\[[0-9;]*[mK]/', '', $plain);
+                  } else {
+                      echo "No composer-audit.txt output available.\n";
+                  }
+
+                  echo "\n```\n</details>\n";
+              }
             ' || gate_failed=$?
-
-            echo ""
-            echo "<details><summary>Security Audit Details</summary>"
-            echo ""
-            echo '```text'
-
-            if [ -s build/audit/composer-audit.txt ]; then
-              sed -E 's/\x1B\[[0-9;]*[mK]//g' build/audit/composer-audit.txt
-            else
-              echo "No composer-audit.txt output available."
-            fi
-
-            echo '```'
-            echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
 
           if [ "$gate_failed" -ne 0 ]; then
