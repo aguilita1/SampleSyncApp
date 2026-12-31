@@ -104,7 +104,21 @@ jobs:
         run: |
           {
             php -r '
-              file_put_contents("build/audit/composer-audit.json", json_encode(["abandoned" => []], JSON_PRETTY_PRINT) . PHP_EOL);
+              $payload = [
+                    "advisories" => [
+                        [
+                            "packageName" => "guzzlehttp/guzzle",
+                            "advisoryId" => "PKSA-test-0000",
+                            "severity" => "high",
+                            "title" => "Malformed advisories list entry",
+                        ],
+                    ],
+                    "abandoned" => [],
+                ];
+                file_put_contents(
+                    "build/audit/composer-audit.json",
+                    json_encode($payload, JSON_PRETTY_PRINT) . PHP_EOL
+                );
               function unknown(string $reason): void {
                   echo "## Security Audit Failure\n";
                   echo "![Composer Security Audit](https://img.shields.io/badge/Security_Audit-Unknown-orange)\n\n";
