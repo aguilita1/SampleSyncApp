@@ -203,8 +203,12 @@ jobs:
                   $parts[] = $bySeverity["unknown"] . " Unknown";
               }
 
-              echo "## {$count} Security Findings, " .
-                  implode(", ", $parts) . "\n";
+              if ($count > 0) {
+                echo "## {$count} Security Findings Found (" .
+                  implode(", ", $parts) . ")\n";
+              } else {
+                echo "## No Security Findings Found\n";
+              }
 
               // Fail Security Gate when threshold exceeded
               $criticalCount = $bySeverity["critical"] ?? 0;
@@ -230,9 +234,10 @@ jobs:
 
               if ($failedSecurityGate) {
                   echo "> [!CAUTION]\n";
-                  echo "> Exceeded accepted security thresholds. Expected less than 0 critical and less than 25 high findings. Found {$criticalCount} critical and {$highCount} high findings.\n\n";
+                  echo "> Exceeded accepted security thresholds. " .
+                  "Expected 0 critical and no more than 25 high findings. " .
+                  "Found {$criticalCount} critical and {$highCount} high findings.\n\n";
                   fwrite(STDERR, "::error::Security audit gate failed: critical={$criticalCount} (max 0), high={$highCount} (max 25)\n");
-                  exit(1);
               }
 
               if ($count > 0) {
@@ -248,6 +253,11 @@ jobs:
                   }
 
                   echo "\n```\n</details>\n";
+
+                  // Return failure only after publishing the complete summary
+                  if ($failedSecurityGate) {
+                      exit(1);
+                  }
               }
             ' || gate_failed=$?
           } >> "$GITHUB_STEP_SUMMARY"
