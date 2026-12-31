@@ -81,9 +81,9 @@ jobs:
         run: |
           mkdir -p build/audit
           set +e
-          composer audit --locked --format=json > build/audit/composer-audit.json
+          composer audit --locked --format=jso1n > build/audit/composer-audit.json
           rc=$?
-          composer audit --locked --format=pla1n > build/audit/composer-audit.txt
+          composer audit --locked --format=plain > build/audit/composer-audit.txt
           plain_rc=$?
           set -e
           echo "exit_code=${rc}" >> "$GITHUB_OUTPUT"
