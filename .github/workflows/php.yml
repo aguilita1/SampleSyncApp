@@ -116,15 +116,6 @@ jobs:
           gate_failed=0
           {
             php -r '
-              // TODO: TEST CODE DELETE
-              $d = json_decode(file_get_contents("build/audit/composer-audit.json"), true);
-              $list = &$d["advisories"]["guzzlehttp/guzzle"];
-              $list = array_values(array_filter($list, fn($a) => ($a["severity"] ?? "") !== "high"));
-              for ($i = 0; $i < 26; $i++) {
-                  $list[] = ["advisoryId" => "PKSA-HIGH-{$i}", "title" => "High {$i}", "severity" => "high"];
-              }
-              file_put_contents("build/audit/composer-audit.json", json_encode($d));
-
               $maxCriticalThreshold = 0;
               $maxHighThreshold = 25;
               function unknown(string $reason): void {
