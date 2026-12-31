@@ -210,6 +210,7 @@ jobs:
 
             if [ -s $composerAuditTxtFile ]; then
               sed -E 's/\x1B\[[0-9;]*[mK]//g' $composerAuditTxtFile
+              echo "test"
             else
               echo "No composer-audit.txt output available."
             fi
