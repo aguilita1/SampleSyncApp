@@ -99,12 +99,10 @@ jobs:
           fi
 
 
-      - name: Publish Composer Audit Summary
+      - name: Publish Security Audit Summary
         if: always()
         run: |
           {
-            echo "### Composer Security Audit"
-
             php -r '
               function unknown(string $reason): void {
                   echo "![Composer Security Audit](https://img.shields.io/badge/Security_Audit-Unknown-orange)\n\n";
@@ -177,15 +175,6 @@ jobs:
                   }
               }
 
-              // Generate Shields.io badge
-              $status = $count === 0 ? "Passed" : "{$count}_Failed";
-              $color = $count === 0 ? "brightgreen" : "red";
-
-              $badge = "https://img.shields.io/badge/" .
-                  "Security_Audit-{$status}-{$color}";
-
-              echo "![Composer Security Audit]({$badge})\n\n";
-
               $parts = [];
 
               foreach ($bySeverity as $sev => $total) {
@@ -196,8 +185,17 @@ jobs:
                   $parts[] = $bySeverity["unknown"] . " Unknown";
               }
 
-              echo "### {$count} security findings, " .
+              echo "## {$count} Security Findings, " .
                   implode(", ", $parts) . "\n";
+
+              // Generate Shields.io badge
+              $status = $count === 0 ? "Passed" : "{$count}_Failed";
+              $color = $count === 0 ? "brightgreen" : "red";
+
+              $badge = "https://img.shields.io/badge/" .
+                  "Security_Audit-{$status}-{$color}";
+
+              echo "![Composer Security Audit]({$badge})\n\n";
             '
 
             echo ""
@@ -243,7 +241,7 @@ jobs:
           path: build/phpunit/junit.xml
           reporter: java-junit
 
-      - name: Publish Step Summary
+      - name: Publish Test Summary
         if: always()
         run: |
           {
