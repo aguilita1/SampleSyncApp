@@ -120,11 +120,13 @@ jobs:
               $d = json_decode(file_get_contents("build/audit/composer-audit.json"), true);
               $list = &$d["advisories"]["guzzlehttp/guzzle"];
               $list = array_values(array_filter($list, fn($a) => ($a["severity"] ?? "") !== "high"));
-              for ($i = 0; $i < 25; $i++) {
+              for ($i = 0; $i < 26; $i++) {
                   $list[] = ["advisoryId" => "PKSA-HIGH-{$i}", "title" => "High {$i}", "severity" => "high"];
               }
               file_put_contents("build/audit/composer-audit.json", json_encode($d));
 
+              $maxCriticalThreshold = 0;
+              $maxHighThreshold = 25;
               function unknown(string $reason): void {
                   echo "## Security Audit Failure\n";
                   echo "![Composer Security Audit](https://img.shields.io/badge/Security_Audit-Unknown-orange)\n\n";
@@ -222,8 +224,7 @@ jobs:
               // Fail Security Gate when threshold exceeded
               $criticalCount = $bySeverity["critical"] ?? 0;
               $highCount = $bySeverity["high"] ?? 0;
-              $failedSecurityGate = ($criticalCount > 0) || ($highCount > 25);
-              fwrite(STDERR, "::error::Security audit gate failed: critical={$criticalCount} (max 0), high={$highCount} (max 25)\n");
+              $failedSecurityGate = ($criticalCount > $maxCriticalThreshold) || ($highCount > $maxHighThreshold);
 
               // Generate Shields.io badge
               if ($failedSecurityGate) {
@@ -245,9 +246,9 @@ jobs:
               if ($failedSecurityGate) {
                   echo "> [!CAUTION]\n";
                   echo "> Exceeded accepted security thresholds. " .
-                  "Expected 0 critical and no more than 25 high findings. " .
+                  "Expected {$maxCriticalThreshold} critical and no more than {$maxHighThreshold} high findings. " .
                   "Found {$criticalCount} critical and {$highCount} high findings.\n\n";
-                  fwrite(STDERR, "::error::Security audit gate failed: critical={$criticalCount} (max 0), high={$highCount} (max 25)\n");
+                  fwrite(STDERR, "::error::Security audit gate failed: critical={$criticalCount} (max {$maxCriticalThreshold}), high={$highCount} (max {$maxHighThreshold})\n");
               }
 
               if ($count > 0) {
@@ -263,11 +264,11 @@ jobs:
                   }
 
                   echo "\n```\n</details>\n";
+              }
 
-                  // Return failure only after publishing the complete summary
-                  if ($failedSecurityGate) {
-                      exit(1);
-                  }
+              // Return failure only after publishing the complete summary
+              if ($failedSecurityGate) {
+                  exit(1);
               }
             ' || gate_failed=$?
           } >> "$GITHUB_STEP_SUMMARY"
