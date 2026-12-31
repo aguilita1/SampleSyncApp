@@ -109,9 +109,9 @@ jobs:
                       "guzzlehttp/guzzle" => [
                           [
                               "advisoryId" => "PKSA-test-0000",
-                              "cve" => ["CVE-2026-0001"],
+                              "cve" => null,
                               "severity" => "high",
-                              "title" => "Malformed advisory identifier",
+                              "title" => ["unexpected", "array"],
                           ],
                       ],
                   ],
