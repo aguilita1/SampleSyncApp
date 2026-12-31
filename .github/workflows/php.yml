@@ -82,7 +82,7 @@ jobs:
         run: |
           mkdir -p build/audit
           set +e
-          composer audit --locked --format=json > build/audit/composer-audit.json
+          composer audit --locked --format=json > build/audit/composer-audit1.json
           rc=$?
           composer audit --locked --format=plain > build/audit/composer.txt
           plain_rc=$?
@@ -274,7 +274,7 @@ jobs:
             echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload Test & Coverage Artifacts
+      - name: Upload Build Artifacts
         if: always()
         uses: actions/upload-artifact@v7
         with:
